@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EEF1F6"/>
+    </linearGradient>
+    <linearGradient id="hdr" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF453A"/>
+      <stop offset="100%" stop-color="#E0281E"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E5E8EE"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Full-bleed opaque background -->
+  <rect x="0" y="0" width="512" height="512" fill="url(#bg)"/>
+
+  <!-- Header bar -->
+  <rect x="0" y="0" width="512" height="158" fill="url(#hdr)"/>
+  <rect x="0" y="156" width="512" height="3" fill="#000000" fill-opacity="0.08"/>
+
+  <!-- Binder ring recesses & pills -->
+  <rect x="138" y="42" width="44" height="76" rx="22" fill="#000000" fill-opacity="0.18"/>
+  <rect x="142" y="44" width="36" height="68" rx="18" fill="url(#ring)"/>
+
+  <rect x="330" y="42" width="44" height="76" rx="22" fill="#000000" fill-opacity="0.18"/>
+  <rect x="334" y="44" width="36" height="68" rx="18" fill="url(#ring)"/>
+
+  <!-- 4x3 rounded calendar day tiles -->
+  <!-- Row 1 -->
+  <rect x="72"  y="202" width="74" height="74" rx="18" fill="#DCE2EC"/>
+  <rect x="170" y="202" width="74" height="74" rx="18" fill="#30B357"/>
+  <rect x="268" y="202" width="74" height="74" rx="18" fill="#DCE2EC"/>
+  <rect x="366" y="202" width="74" height="74" rx="18" fill="#F5B700"/>
+
+  <!-- Row 2 -->
+  <rect x="72"  y="298" width="74" height="74" rx="18" fill="#007AFF"/>
+  <rect x="170" y="298" width="74" height="74" rx="18" fill="#DCE2EC"/>
+  <rect x="268" y="298" width="74" height="74" rx="18" fill="#FF8A00"/>
+  <rect x="366" y="298" width="74" height="74" rx="18" fill="#DCE2EC"/>
+
+  <!-- Row 3 -->
+  <rect x="72"  y="394" width="74" height="74" rx="18" fill="#DCE2EC"/>
+  <rect x="170" y="394" width="74" height="74" rx="18" fill="#30B357"/>
+  <rect x="268" y="394" width="74" height="74" rx="18" fill="#DCE2EC"/>
+  <rect x="366" y="394" width="74" height="74" rx="18" fill="#DCE2EC"/>
+</svg>

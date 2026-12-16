@@ -1,0 +1,3643 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="system" data-resolved-mode="light" data-theme="classic">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Daily Log">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="#F2F2F7" id="meta-theme-color">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <title>Daily Log</title>
+
+  <!-- Synchronous Pre-Paint Theme Initializer -->
+  <script>
+    (function () {
+      var SETTINGS_KEY = 'dailylog_v1_settings';
+      var theme = 'classic';
+      var mode = 'system';
+      try {
+        var raw = localStorage.getItem(SETTINGS_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            if (parsed.theme) theme = parsed.theme;
+            if (parsed.mode) mode = parsed.mode;
+          }
+        }
+      } catch (e) {}
+
+      var prefersDark = false;
+      try {
+        prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      } catch (e) {}
+      var resolvedMode = mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode;
+      var root = document.documentElement;
+      root.setAttribute('data-theme', theme);
+      root.setAttribute('data-mode', mode);
+      root.setAttribute('data-resolved-mode', resolvedMode);
+
+      var themeBgMap = {
+        light: { classic: '#F2F2F7', botanical: '#F3F5F2', oceanic: '#F1F6F7', midnight: '#F3F3F8', accessible: '#F4F5F7' },
+        dark:  { classic: '#000000', botanical: '#0B0F0D', oceanic: '#071012', midnight: '#090910', accessible: '#0B0C0E' }
+      };
+      var metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', (themeBgMap[resolvedMode] && themeBgMap[resolvedMode][theme]) || '#F2F2F7');
+      }
+    })();
+  </script>
+
+  <style>
+    /* ==========================================================================
+       1. Design System Tokens & Themes
+       ========================================================================== */
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+      --spring: cubic-bezier(0.32, 0.72, 0, 1);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --tabbar-height: 66px;
+
+      /* Light Mode Surfaces */
+      --bg-app: #F2F2F7;
+      --bg-card: #FFFFFF;
+      --bg-card-elevated: #FFFFFF;
+      --bg-grouped-alt: #E9E9EF;
+      --bg-control: rgba(120, 120, 128, 0.12);
+      --bg-control-strong: rgba(120, 120, 128, 0.20);
+      --bg-glass: rgba(249, 249, 251, 0.76);
+      --bg-tab-glass: rgba(255, 255, 255, 0.80);
+      --bg-sheet: #F2F2F7;
+      --border-hairline: rgba(60, 60, 67, 0.14);
+      --border-glass: rgba(255, 255, 255, 0.65);
+      --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04), 0 6px 20px rgba(0, 0, 0, 0.03);
+      --shadow-glass: 0 10px 32px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
+
+      /* Text */
+      --text-primary: #000000;
+      --text-secondary: rgba(60, 60, 67, 0.68);
+      --text-tertiary: rgba(60, 60, 67, 0.42);
+      --text-on-accent: #FFFFFF;
+
+      /* Semantic */
+      --accent: #007AFF;
+      --accent-soft: rgba(0, 122, 255, 0.13);
+      --danger: #FF3B30;
+      --danger-soft: rgba(255, 59, 48, 0.13);
+      --success: #34C759;
+      --success-soft: rgba(52, 199, 89, 0.15);
+
+      /* Unlogged tile */
+      --cal-empty: rgba(120, 120, 128, 0.14);
+      --cal-today-ring: #000000;
+
+      /* Default Classic Calendar Tokens */
+      --cal-drink-best: #30B357;
+      --cal-drink-ok: #F5B700;
+      --cal-drink-bad: #FF8A00;
+      --cal-drink-worst: #FF3B30;
+
+      --cal-feel-n3: #D9383A;
+      --cal-feel-n2: #EF6C4D;
+      --cal-feel-n1: #F4A261;
+      --cal-feel-0:  #8E9AAF;
+      --cal-feel-p1: #74C69D;
+      --cal-feel-p2: #40A86F;
+      --cal-feel-p3: #1B874B;
+
+      --cal-workout-yes: #30B357;
+      --cal-workout-no:  #C7CBD4;
+    }
+
+    html[data-resolved-mode="dark"] {
+      --bg-app: #000000;
+      --bg-card: #1C1C1E;
+      --bg-card-elevated: #2C2C2E;
+      --bg-grouped-alt: #2C2C2E;
+      --bg-control: rgba(120, 120, 128, 0.24);
+      --bg-control-strong: rgba(120, 120, 128, 0.36);
+      --bg-glass: rgba(28, 28, 30, 0.78);
+      --bg-tab-glass: rgba(30, 30, 34, 0.80);
+      --bg-sheet: #1C1C1E;
+      --border-hairline: rgba(235, 235, 245, 0.15);
+      --border-glass: rgba(255, 255, 255, 0.14);
+      --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.35);
+      --shadow-glass: 0 14px 38px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+
+      --text-primary: #FFFFFF;
+      --text-secondary: rgba(235, 235, 245, 0.68);
+      --text-tertiary: rgba(235, 235, 245, 0.42);
+
+      --accent: #0A84FF;
+      --accent-soft: rgba(10, 132, 255, 0.22);
+      --danger: #FF453A;
+      --danger-soft: rgba(255, 69, 58, 0.22);
+      --success: #30D158;
+      --success-soft: rgba(48, 209, 88, 0.22);
+
+      --cal-empty: rgba(120, 120, 128, 0.20);
+      --cal-today-ring: #FFFFFF;
+
+      --cal-feel-0: #636E82;
+      --cal-workout-no: #464B57;
+    }
+
+    /* Theme 1: iOS Classic (default above) */
+
+    /* Theme 2: Botanical */
+    html[data-theme="botanical"] {
+      --bg-app: #F3F5F2;
+      --accent: #2E7D5B;
+      --accent-soft: rgba(46, 125, 91, 0.14);
+      --cal-drink-best: #2E8B57;
+      --cal-drink-ok: #D4B44A;
+      --cal-drink-bad: #DC7B3B;
+      --cal-drink-worst: #C0392B;
+      --cal-feel-n3: #B83B3B;
+      --cal-feel-n2: #D96B43;
+      --cal-feel-n1: #E3A857;
+      --cal-feel-0:  #8B9A93;
+      --cal-feel-p1: #7CB88E;
+      --cal-feel-p2: #4B9B6A;
+      --cal-feel-p3: #25734A;
+      --cal-workout-yes: #2E8B57;
+      --cal-workout-no:  #C4CBC6;
+    }
+    html[data-theme="botanical"][data-resolved-mode="dark"] {
+      --bg-app: #0B0F0D;
+      --bg-card: #151C18;
+      --bg-card-elevated: #1F2823;
+      --bg-sheet: #151C18;
+      --accent: #4CC38A;
+      --accent-soft: rgba(76, 195, 138, 0.20);
+      --cal-feel-0: #5B6B63;
+      --cal-workout-no: #3E4A43;
+    }
+
+    /* Theme 3: Oceanic */
+    html[data-theme="oceanic"] {
+      --bg-app: #F1F6F7;
+      --accent: #00838F;
+      --accent-soft: rgba(0, 131, 143, 0.14);
+      --cal-drink-best: #00A896;
+      --cal-drink-ok: #F2C14E;
+      --cal-drink-bad: #F78154;
+      --cal-drink-worst: #D64550;
+      --cal-feel-n3: #D64550;
+      --cal-feel-n2: #EC7357;
+      --cal-feel-n1: #F2B157;
+      --cal-feel-0:  #7D98A1;
+      --cal-feel-p1: #64C4B6;
+      --cal-feel-p2: #2AA69B;
+      --cal-feel-p3: #007F77;
+      --cal-workout-yes: #00A896;
+      --cal-workout-no:  #BFCED3;
+    }
+    html[data-theme="oceanic"][data-resolved-mode="dark"] {
+      --bg-app: #071012;
+      --bg-card: #101D21;
+      --bg-card-elevated: #192A30;
+      --bg-sheet: #101D21;
+      --accent: #26C6DA;
+      --accent-soft: rgba(38, 198, 218, 0.20);
+      --cal-feel-0: #546F78;
+      --cal-workout-no: #37494F;
+    }
+
+    /* Theme 4: Midnight Berry */
+    html[data-theme="midnight"] {
+      --bg-app: #F3F3F8;
+      --accent: #5E5CE6;
+      --accent-soft: rgba(94, 92, 230, 0.14);
+      --cal-drink-best: #2BD98D;
+      --cal-drink-ok: #FFD166;
+      --cal-drink-bad: #FF7F51;
+      --cal-drink-worst: #EF476F;
+      --cal-feel-n3: #EF476F;
+      --cal-feel-n2: #F76F5E;
+      --cal-feel-n1: #FFB166;
+      --cal-feel-0:  #8B8AA8;
+      --cal-feel-p1: #7CE3B4;
+      --cal-feel-p2: #3FCF8E;
+      --cal-feel-p3: #14A86B;
+      --cal-workout-yes: #2BD98D;
+      --cal-workout-no:  #C6C5D6;
+    }
+    html[data-theme="midnight"][data-resolved-mode="dark"] {
+      --bg-app: #090910;
+      --bg-card: #161624;
+      --bg-card-elevated: #222236;
+      --bg-sheet: #161624;
+      --accent: #7D7AFF;
+      --accent-soft: rgba(125, 122, 255, 0.22);
+      --cal-feel-0: #5C5C78;
+      --cal-workout-no: #3B3B52;
+    }
+
+    /* Theme 5: Colorblind Safe (Okabe-Ito inspired) */
+    html[data-theme="accessible"] {
+      --bg-app: #F4F5F7;
+      --accent: #0072B2;
+      --accent-soft: rgba(0, 114, 178, 0.14);
+      --cal-drink-best: #0072B2;
+      --cal-drink-ok: #56B4E9;
+      --cal-drink-bad: #E69F00;
+      --cal-drink-worst: #D55E00;
+      --cal-feel-n3: #D55E00;
+      --cal-feel-n2: #E69F00;
+      --cal-feel-n1: #F0C869;
+      --cal-feel-0:  #8D96A0;
+      --cal-feel-p1: #7CC7EE;
+      --cal-feel-p2: #389AD6;
+      --cal-feel-p3: #0072B2;
+      --cal-workout-yes: #0072B2;
+      --cal-workout-no:  #CBD0D6;
+    }
+    html[data-theme="accessible"][data-resolved-mode="dark"] {
+      --bg-app: #0B0C0E;
+      --bg-card: #171A1F;
+      --bg-card-elevated: #232830;
+      --bg-sheet: #171A1F;
+      --accent: #3BA3E0;
+      --accent-soft: rgba(59, 163, 224, 0.22);
+      --cal-feel-0: #5B636E;
+      --cal-workout-no: #3E444D;
+    }
+
+    /* ==========================================================================
+       2. Reset & Base Styles
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overscroll-behavior-y: contain;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* Prevent iOS Safari zoom on input focus */
+    input, textarea, select {
+      font-size: 16px;
+    }
+
+    button {
+      border: none;
+      background: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ==========================================================================
+       3. App Shell, Sticky Glass Header & Liquid Glass Bottom Tab Bar
+       ========================================================================== */
+    .app-shell {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(var(--tabbar-height) + var(--safe-bottom) + 44px);
+    }
+
+    .view-panel {
+      display: none;
+      flex-direction: column;
+      min-height: 100%;
+      animation: viewFade 0.2s var(--spring);
+    }
+
+    .view-panel.active {
+      display: flex;
+    }
+
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .glass-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: calc(var(--safe-top) + 10px) calc(16px + var(--safe-right)) 12px calc(16px + var(--safe-left));
+      background: var(--bg-glass);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 0.5px solid var(--border-hairline);
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 36px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-control);
+      color: var(--text-secondary);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .status-pill.logged {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .content-stack {
+      padding: 16px calc(16px + var(--safe-right)) 12px calc(16px + var(--safe-left));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Inset Grouped Card */
+    .card {
+      background: var(--bg-card);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      border: 0.5px solid var(--border-hairline);
+      overflow: hidden;
+    }
+
+    .card-pad {
+      padding: 16px;
+    }
+
+    .section-kicker {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 6px 6px 0;
+      margin: 0;
+    }
+
+    /* Liquid Glass Floating Tab Bar */
+    .tabbar-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      pointer-events: none;
+      display: flex;
+      justify-content: center;
+      padding: 0 calc(18px + var(--safe-right)) calc(var(--safe-bottom) + 10px) calc(18px + var(--safe-left));
+    }
+
+    .tabbar {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 420px;
+      height: var(--tabbar-height);
+      padding: 5px;
+      border-radius: 999px;
+      background: var(--bg-tab-glass);
+      -webkit-backdrop-filter: blur(28px) saturate(200%);
+      backdrop-filter: blur(28px) saturate(200%);
+      border: 1px solid var(--border-glass);
+      box-shadow: var(--shadow-glass);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      position: relative;
+    }
+
+    .tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border-radius: 999px;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      transition: transform 0.22s var(--spring), background-color 0.22s ease, color 0.22s ease;
+    }
+
+    .tab-btn:active {
+      transform: scale(0.94);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tab-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke-width: 2;
+    }
+
+    /* ==========================================================================
+       4. Tab 1: Daily Log Controls
+       ========================================================================== */
+    .date-nav-bar {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      touch-action: pan-y;
+    }
+
+    .icon-circle-btn {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--bg-control);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s var(--spring), background-color 0.18s ease;
+    }
+
+    .icon-circle-btn:active {
+      transform: scale(0.9);
+      background: var(--bg-control-strong);
+    }
+
+    .date-pill-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .date-pill-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 0.5px solid var(--border-hairline);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      transition: transform 0.18s var(--spring);
+    }
+
+    .date-pill-btn:active {
+      transform: scale(0.98);
+    }
+
+    .date-native-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      -webkit-appearance: none;
+    }
+
+    .today-jump-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      flex-shrink: 0;
+      transition: transform 0.18s var(--spring);
+    }
+
+    .today-jump-btn:active {
+      transform: scale(0.94);
+    }
+
+    .today-jump-btn[hidden] {
+      display: none;
+    }
+
+    /* Metric Card Headers */
+    .metric-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-title {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .metric-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      background: var(--bg-control);
+      color: var(--text-primary);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .metric-badge-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Custom Range Sliders */
+    .ios-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 32px;
+      background: transparent;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .ios-slider:focus {
+      outline: none;
+    }
+
+    .ios-slider::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-control-strong);
+    }
+
+    .ios-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      margin-top: -10px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 0.5px solid rgba(0, 0, 0, 0.12);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22), 0 1px 2px rgba(0, 0, 0, 0.12);
+      transition: transform 0.15s var(--spring);
+    }
+
+    .ios-slider:active::-webkit-slider-thumb {
+      transform: scale(1.12);
+    }
+
+    .ios-slider::-moz-range-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-control-strong);
+    }
+
+    .ios-slider::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 0.5px solid rgba(0, 0, 0, 0.12);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    /* Quick-Tap Step Pills */
+    .step-pills {
+      display: grid;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .step-pills-7 {
+      grid-template-columns: repeat(7, 1fr);
+    }
+
+    .step-pills-6 {
+      grid-template-columns: repeat(6, 1fr);
+    }
+
+    .step-pill {
+      min-height: 36px;
+      border-radius: 10px;
+      background: var(--bg-control);
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s var(--spring), background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .step-pill:active {
+      transform: scale(0.92);
+    }
+
+    .step-pill.active {
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    }
+
+    /* Work Out Row & iOS Switch */
+    .workout-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+    }
+
+    .workout-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .row-icon-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .row-icon-badge.workout-on {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .workout-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Native-Style iOS Toggle Switch */
+    .ios-switch {
+      position: relative;
+      display: inline-block;
+      width: 51px;
+      height: 31px;
+      flex-shrink: 0;
+    }
+
+    .ios-switch input {
+      position: absolute;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .ios-switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--bg-control-strong);
+      transition: background-color 0.24s var(--spring);
+    }
+
+    .ios-switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.20), 0 1px 1px rgba(0, 0, 0, 0.12);
+      transition: transform 0.24s var(--spring);
+      pointer-events: none;
+    }
+
+    .ios-switch input:checked + .ios-switch-track {
+      background: var(--success);
+    }
+
+    .ios-switch input:checked + .ios-switch-track .ios-switch-thumb {
+      transform: translateX(20px);
+    }
+
+    /* Item & Notes Card */
+    .field-group {
+      padding: 12px 16px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .text-input, .notes-textarea {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 4px 0;
+      font-size: 16px;
+      line-height: 1.45;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .text-input::placeholder, .notes-textarea::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .notes-textarea {
+      resize: none;
+      min-height: 72px;
+      overflow-y: hidden;
+    }
+
+    .clear-inline-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--bg-control);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .clear-inline-btn[hidden] {
+      display: none;
+    }
+
+    .hairline-divider {
+      height: 0.5px;
+      background: var(--border-hairline);
+      margin-left: 16px;
+    }
+
+    /* Primary & Secondary Action Buttons */
+    .btn-primary {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 18px;
+      border-radius: 16px;
+      background: var(--accent);
+      color: var(--text-on-accent);
+      font-size: 16px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px var(--accent-soft);
+      transition: transform 0.18s var(--spring), opacity 0.18s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+      opacity: 0.9;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: var(--bg-control);
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.18s var(--spring), background-color 0.18s ease;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+      background: var(--bg-control-strong);
+    }
+
+    .btn-danger-ghost {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 15px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.18s var(--spring);
+    }
+
+    .btn-danger-ghost:active {
+      transform: scale(0.98);
+    }
+
+    .btn-row-hidden[hidden] {
+      display: none;
+    }
+
+    /* ==========================================================================
+       5. Tab 2: Trends Calendar View (Color-Only Grids + Side-by-Side)
+       ========================================================================== */
+    .segmented {
+      display: flex;
+      padding: 3px;
+      border-radius: 12px;
+      background: var(--bg-control);
+      gap: 3px;
+    }
+
+    .seg-btn {
+      flex: 1;
+      min-height: 32px;
+      padding: 5px 8px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-card-elevated);
+      color: var(--text-primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    .trends-toolbar {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .trends-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .compare-toggle-btn {
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 12px;
+      background: var(--bg-control);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.16s var(--spring), background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .compare-toggle-btn.active {
+      background: var(--accent);
+      color: var(--text-on-accent);
+    }
+
+    .compare-toggle-btn:active {
+      transform: scale(0.95);
+    }
+
+    .compare-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .compare-bar[hidden] {
+      display: none;
+    }
+
+    .compare-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .range-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .shift-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-control);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .shift-btn:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    /* Legend & Stats */
+    .legend-card {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 0.5px solid var(--border-hairline);
+    }
+
+    .stat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-val {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Single-Metric Multi-Month Grid */
+    .months-grid-single {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 660px) {
+      .months-grid-single {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .month-card {
+      background: var(--bg-card);
+      border-radius: 16px;
+      border: 0.5px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+      padding: 11px 10px 12px;
+      min-width: 0;
+    }
+
+    .month-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      margin: 0 0 7px 2px;
+    }
+
+    .weekday-row {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+
+    .weekday-hdr {
+      text-align: center;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-tertiary);
+      line-height: 1;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 3px;
+    }
+
+    /* STRICT COLOR-ONLY CALENDAR CELLS: zero text, zero numbers */
+    .cal-spacer {
+      aspect-ratio: 1 / 1;
+      width: 100%;
+    }
+
+    .cal-cell {
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      padding: 0;
+      border-radius: 4px;
+      background: var(--cal-empty);
+      display: block;
+      transition: transform 0.14s var(--spring), opacity 0.14s ease;
+    }
+
+    .cal-cell:active {
+      transform: scale(0.84);
+    }
+
+    .cal-cell.is-today {
+      box-shadow: inset 0 0 0 1.75px var(--cal-today-ring);
+    }
+
+    .cal-cell.is-future {
+      opacity: 0.45;
+    }
+
+    /* Dual-Metric Side-by-Side Comparison */
+    .compare-sticky-heads {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg-card);
+      border-radius: 16px;
+      border: 0.5px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+    }
+
+    .compare-col-head {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .compare-col-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .compare-mini-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 8px;
+      align-items: center;
+    }
+
+    .compare-mini-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .compare-mini-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2.5px;
+    }
+
+    .compare-months-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .compare-month-pair {
+      background: var(--bg-card);
+      border-radius: 16px;
+      border: 0.5px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+      padding: 10px 10px 12px;
+    }
+
+    .compare-month-pair .month-title {
+      margin-bottom: 8px;
+    }
+
+    .compare-pair-grids {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .compare-pair-grids .cal-grid,
+    .compare-pair-grids .weekday-row {
+      gap: 2.5px;
+    }
+
+    .compare-pair-grids .cal-cell {
+      border-radius: 3.5px;
+    }
+
+    /* ==========================================================================
+       6. Tab 3: Settings View
+       ========================================================================== */
+    .settings-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      min-height: 50px;
+      width: 100%;
+      text-align: left;
+    }
+
+    .settings-row-btn {
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .settings-row-btn:active {
+      background: var(--bg-control);
+    }
+
+    .settings-row-title {
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .settings-row-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .settings-row-val {
+      font-size: 14px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      text-align: right;
+    }
+
+    .settings-row.danger .settings-row-title {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 14px 16px 16px;
+    }
+
+    @media (min-width: 560px) {
+      .theme-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .theme-card {
+      padding: 11px;
+      border-radius: 14px;
+      background: var(--bg-control);
+      border: 2px solid transparent;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.16s var(--spring), border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .theme-card:active {
+      transform: scale(0.96);
+    }
+
+    .theme-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .theme-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .theme-swatches {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .theme-swatch {
+      width: 15px;
+      height: 15px;
+      border-radius: 5px;
+    }
+
+    .a2hs-banner {
+      padding: 13px 15px;
+      border-radius: 16px;
+      background: var(--accent-soft);
+      color: var(--text-primary);
+      font-size: 13px;
+      line-height: 1.45;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .a2hs-banner[hidden] {
+      display: none;
+    }
+
+    /* ==========================================================================
+       7. Native <dialog> Bottom Sheets & Toast
+       ========================================================================== */
+    dialog.ios-sheet {
+      margin: auto auto 0 auto;
+      width: 100%;
+      max-width: 540px;
+      max-height: 85dvh;
+      border: none;
+      border-radius: 24px 24px 0 0;
+      padding: 10px calc(18px + var(--safe-right)) calc(22px + var(--safe-bottom)) calc(18px + var(--safe-left));
+      background: var(--bg-sheet);
+      color: var(--text-primary);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.28);
+      overflow-y: auto;
+    }
+
+    @media (min-width: 560px) {
+      dialog.ios-sheet {
+        margin: auto;
+        border-radius: 24px;
+        padding-bottom: 22px;
+      }
+    }
+
+    dialog.ios-sheet::backdrop {
+      background: rgba(0, 0, 0, 0.45);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+
+    dialog.ios-sheet[open] {
+      animation: sheetUp 0.24s var(--spring);
+    }
+
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .sheet-grabber {
+      width: 38px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--bg-control-strong);
+      margin: 0 auto 14px;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .sheet-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--bg-control);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .sheet-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .detail-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .detail-metric-tile {
+      background: var(--bg-card);
+      border: 0.5px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .detail-metric-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .detail-metric-val {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .detail-text-box {
+      background: var(--bg-card);
+      border: 0.5px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 15px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 90;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--bg-card-elevated);
+      color: var(--text-primary);
+      border: 0.5px solid var(--border-hairline);
+      box-shadow: var(--shadow-glass);
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.25s var(--spring);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <main class="app-shell">
+    <!-- ======================================================================
+         TAB 1: DAILY LOG VIEW
+         ====================================================================== -->
+    <section id="view-log" class="view-panel active" aria-labelledby="title-log">
+      <header class="glass-header">
+        <div class="header-top-row">
+          <h1 class="page-title" id="title-log">Daily Log</h1>
+          <div class="status-pill" id="log-status-pill">
+            <span class="status-dot"></span>
+            <span id="log-status-text">Not Logged</span>
+          </div>
+        </div>
+
+        <div class="date-nav-bar" id="date-swipe-zone">
+          <button type="button" class="icon-circle-btn" id="btn-prev-day" aria-label="Previous day">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+
+          <div class="date-pill-wrap">
+            <div class="date-pill-btn tabular" id="date-pill-display">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span id="selected-date-label">Wed, Dec 16, 2026</span>
+            </div>
+            <input type="date" id="native-date-picker" class="date-native-overlay" aria-label="Select date">
+          </div>
+
+          <button type="button" class="today-jump-btn" id="btn-jump-today" hidden>Today</button>
+
+          <button type="button" class="icon-circle-btn" id="btn-next-day" aria-label="Next day">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="content-stack">
+        <!-- Feeling Card -->
+        <section class="card card-pad" aria-labelledby="lbl-feeling">
+          <div class="metric-head">
+            <span class="metric-title" id="lbl-feeling">Feeling</span>
+            <span class="metric-badge tabular" id="feeling-badge">
+              <span class="metric-badge-dot"></span>
+              <span id="feeling-badge-text">0 · Neutral</span>
+            </span>
+          </div>
+          <input type="range" id="input-feeling" class="ios-slider" min="-3" max="3" step="1" value="0" aria-labelledby="lbl-feeling">
+          <div class="step-pills step-pills-7" id="feeling-pills" role="group" aria-label="Feeling quick select"></div>
+        </section>
+
+        <!-- Drinks Card -->
+        <section class="card card-pad" aria-labelledby="lbl-drinks">
+          <div class="metric-head">
+            <span class="metric-title" id="lbl-drinks">Drinks</span>
+            <span class="metric-badge tabular" id="drinks-badge">
+              <span class="metric-badge-dot"></span>
+              <span id="drinks-badge-text">0 · Best</span>
+            </span>
+          </div>
+          <input type="range" id="input-drinks" class="ios-slider" min="0" max="5" step="1" value="0" aria-labelledby="lbl-drinks">
+          <div class="step-pills step-pills-6" id="drinks-pills" role="group" aria-label="Drinks quick select"></div>
+        </section>
+
+        <!-- Work Out Card -->
+        <section class="card" aria-labelledby="lbl-workout">
+          <label class="workout-row" for="input-workout">
+            <div class="workout-left">
+              <div class="row-icon-badge" id="workout-icon-badge">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              </div>
+              <div>
+                <div class="metric-title" id="lbl-workout">Work Out</div>
+                <div class="workout-sub" id="workout-status-sub">Not yet</div>
+              </div>
+            </div>
+            <span class="ios-switch">
+              <input type="checkbox" role="switch" id="input-workout" aria-labelledby="lbl-workout">
+              <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+            </span>
+          </label>
+        </section>
+
+        <!-- Item & Notes Card -->
+        <section class="card" aria-label="Item and Notes">
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="input-item">Item</label>
+            </div>
+            <div class="input-row">
+              <input type="text" id="input-item" class="text-input" placeholder="Major event or highlight" autocomplete="off">
+              <button type="button" id="btn-clear-item" class="clear-inline-btn" aria-label="Clear item" hidden>×</button>
+            </div>
+          </div>
+          <div class="hairline-divider"></div>
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="input-notes">Notes</label>
+            </div>
+            <textarea id="input-notes" class="notes-textarea" rows="3" placeholder="Notes about your day..."></textarea>
+          </div>
+        </section>
+
+        <!-- Log / Clear Footer -->
+        <div id="log-actions-area">
+          <button type="button" class="btn-primary" id="btn-log-day">Log This Day</button>
+          <button type="button" class="btn-danger-ghost btn-row-hidden" id="btn-clear-day" hidden>Clear Entry</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 2: TRENDS CALENDAR VIEW
+         ====================================================================== -->
+    <section id="view-trends" class="view-panel" aria-labelledby="title-trends">
+      <header class="glass-header">
+        <div class="header-top-row">
+          <h1 class="page-title" id="title-trends">Trends</h1>
+          <button type="button" class="compare-toggle-btn" id="btn-compare-toggle" aria-pressed="false">
+            <span id="compare-toggle-label">+ Compare</span>
+          </button>
+        </div>
+
+        <div class="trends-toolbar">
+          <div class="trends-row">
+            <div class="segmented" id="seg-metric-a" role="tablist" aria-label="Primary metric">
+              <button type="button" class="seg-btn active" data-metric="drinks">Drinks</button>
+              <button type="button" class="seg-btn" data-metric="feeling">Feeling</button>
+              <button type="button" class="seg-btn" data-metric="workout">Work Out</button>
+            </div>
+          </div>
+
+          <div class="compare-bar" id="compare-bar" hidden>
+            <span class="compare-label">VS</span>
+            <div class="segmented" id="seg-metric-b" role="tablist" aria-label="Comparison metric">
+              <button type="button" class="seg-btn" data-metric="drinks">Drinks</button>
+              <button type="button" class="seg-btn" data-metric="feeling">Feeling</button>
+              <button type="button" class="seg-btn active" data-metric="workout">Work Out</button>
+            </div>
+          </div>
+
+          <div class="range-bar">
+            <button type="button" class="shift-btn" id="btn-range-prev" aria-label="Older period">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div class="segmented" id="seg-range" style="flex:1" role="tablist" aria-label="Month range">
+              <button type="button" class="seg-btn" data-range="3">3M</button>
+              <button type="button" class="seg-btn active" data-range="6">6M</button>
+              <button type="button" class="seg-btn" data-range="12">12M</button>
+              <button type="button" class="seg-btn" data-range="all">All</button>
+            </div>
+            <button type="button" class="shift-btn" id="btn-range-next" aria-label="Newer period">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="content-stack" id="trends-content">
+        <!-- Legend & Stats Card (Single Mode) -->
+        <section class="card legend-card" id="trends-legend-card">
+          <div class="legend-items" id="trends-legend-items"></div>
+          <div class="stats-strip tabular" id="trends-stats-strip"></div>
+        </section>
+
+        <!-- Dual Comparison Header (Compare Mode) -->
+        <div class="compare-sticky-heads" id="compare-sticky-heads" hidden></div>
+
+        <!-- Calendar Container -->
+        <div id="trends-calendar-container"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 3: SETTINGS VIEW
+         ====================================================================== -->
+    <section id="view-settings" class="view-panel" aria-labelledby="title-settings">
+      <header class="glass-header">
+        <div class="header-top-row">
+          <h1 class="page-title" id="title-settings">Settings</h1>
+        </div>
+      </header>
+
+      <div class="content-stack">
+        <div class="a2hs-banner" id="a2hs-banner" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;color:var(--accent)"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          <div><strong>iPhone Tip:</strong> In Safari, tap Share then <strong>Add to Home Screen</strong> to launch Daily Log full-screen like a native app with protected storage.</div>
+        </div>
+
+        <h2 class="section-kicker">Appearance</h2>
+        <section class="card">
+          <div class="settings-row">
+            <span class="settings-row-title">Mode</span>
+            <div class="segmented" id="seg-appearance-mode" style="width:210px">
+              <button type="button" class="seg-btn" data-mode="system">System</button>
+              <button type="button" class="seg-btn" data-mode="light">Light</button>
+              <button type="button" class="seg-btn" data-mode="dark">Dark</button>
+            </div>
+          </div>
+          <div class="hairline-divider"></div>
+          <div class="field-group" style="padding-bottom:2px">
+            <span class="field-label">Color Theme</span>
+          </div>
+          <div class="theme-grid" id="theme-picker-grid"></div>
+        </section>
+
+        <h2 class="section-kicker">Calendar &amp; Preferences</h2>
+        <section class="card settings-group">
+          <div class="settings-row">
+            <span class="settings-row-title">Week Starts On</span>
+            <div class="segmented" id="seg-week-start" style="width:170px">
+              <button type="button" class="seg-btn" data-week="0">Sunday</button>
+              <button type="button" class="seg-btn" data-week="1">Monday</button>
+            </div>
+          </div>
+          <div class="hairline-divider"></div>
+          <div class="settings-row">
+            <span class="settings-row-title">Default Span</span>
+            <div class="segmented" id="seg-default-span" style="width:180px">
+              <button type="button" class="seg-btn" data-span="3">3M</button>
+              <button type="button" class="seg-btn" data-span="6">6M</button>
+              <button type="button" class="seg-btn" data-span="12">12M</button>
+            </div>
+          </div>
+          <div class="hairline-divider"></div>
+          <div class="settings-row">
+            <span class="settings-row-title">Month Order</span>
+            <div class="segmented" id="seg-month-order" style="width:205px">
+              <button type="button" class="seg-btn" data-order="asc">Chronological</button>
+              <button type="button" class="seg-btn" data-order="desc">Newest</button>
+            </div>
+          </div>
+        </section>
+
+        <h2 class="section-kicker">Data &amp; CSV Backup</h2>
+        <section class="card settings-group">
+          <button type="button" class="settings-row settings-row-btn" id="btn-import-csv">
+            <div>
+              <div class="settings-row-title" style="color:var(--accent)">Import CSV</div>
+              <div class="settings-row-sub">Merge or replace from spreadsheet CSV</div>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-tertiary)"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <input type="file" id="input-csv-file" accept=".csv,text/csv,text/plain" hidden>
+          <div class="hairline-divider"></div>
+          <button type="button" class="settings-row settings-row-btn" id="btn-export-csv">
+            <div>
+              <div class="settings-row-title" style="color:var(--accent)">Export CSV</div>
+              <div class="settings-row-sub">Download exact spreadsheet-compatible CSV</div>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-tertiary)"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <div class="hairline-divider" id="share-csv-divider" hidden></div>
+          <button type="button" class="settings-row settings-row-btn" id="btn-share-csv" hidden>
+            <div>
+              <div class="settings-row-title" style="color:var(--accent)">Share CSV</div>
+              <div class="settings-row-sub">Send via iOS Share Sheet / Save to Files</div>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-tertiary)"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </section>
+
+        <h2 class="section-kicker">Storage Health</h2>
+        <section class="card settings-group tabular">
+          <div class="settings-row">
+            <span class="settings-row-title">Logged Days</span>
+            <span class="settings-row-val" id="stat-total-days">0</span>
+          </div>
+          <div class="hairline-divider"></div>
+          <div class="settings-row">
+            <span class="settings-row-title">Date Range</span>
+            <span class="settings-row-val" id="stat-date-range">—</span>
+          </div>
+          <div class="hairline-divider"></div>
+          <div class="settings-row">
+            <span class="settings-row-title">Last Saved</span>
+            <span class="settings-row-val" id="stat-last-saved">—</span>
+          </div>
+          <div class="hairline-divider"></div>
+          <div class="settings-row">
+            <span class="settings-row-title">Last CSV Backup</span>
+            <span class="settings-row-val" id="stat-last-export">—</span>
+          </div>
+          <div class="hairline-divider"></div>
+          <div class="settings-row">
+            <span class="settings-row-title">Storage Engine</span>
+            <span class="settings-row-val" id="stat-storage-engine">IndexedDB + LocalStorage</span>
+          </div>
+          <div class="hairline-divider"></div>
+          <div class="settings-row">
+            <span class="settings-row-title">Persistent Storage</span>
+            <span class="settings-row-val" id="stat-persist-status">Checking…</span>
+          </div>
+          <div class="hairline-divider"></div>
+          <div class="settings-row">
+            <span class="settings-row-title">Offline Mode</span>
+            <span class="settings-row-val" id="stat-offline-status">Checking…</span>
+          </div>
+        </section>
+
+        <h2 class="section-kicker">App Maintenance</h2>
+        <section class="card settings-group">
+          <button type="button" class="settings-row settings-row-btn" id="btn-force-refresh">
+            <div>
+              <div class="settings-row-title">Force Refresh App</div>
+              <div class="settings-row-sub">Reload fresh app shell while keeping all data</div>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-tertiary)"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </button>
+          <div class="hairline-divider"></div>
+          <button type="button" class="settings-row settings-row-btn danger" id="btn-clear-all-data">
+            <div>
+              <div class="settings-row-title">Clear All Data</div>
+              <div class="settings-row-sub">Permanently delete all logged entries</div>
+            </div>
+          </button>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Liquid Glass Bottom Tab Bar -->
+  <nav class="tabbar-wrap" aria-label="Main navigation">
+    <div class="tabbar" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="log" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span>Log</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="trends" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><rect x="7" y="14" width="3" height="3" rx="0.7" fill="currentColor" stroke="none"/><rect x="14" y="14" width="3" height="3" rx="0.7" fill="currentColor" stroke="none"/></svg>
+        <span>Trends</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="settings" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========================================================================
+       NATIVE <dialog> BOTTOM SHEETS
+       ======================================================================== -->
+  <!-- Day Detail Inspector Sheet -->
+  <dialog id="sheet-day-detail" class="ios-sheet" aria-labelledby="sheet-day-title">
+    <div class="sheet-grabber"></div>
+    <div class="sheet-head">
+      <h2 class="sheet-title tabular" id="sheet-day-title">Date</h2>
+      <button type="button" class="sheet-close-btn" data-close-dialog="sheet-day-detail" aria-label="Close">×</button>
+    </div>
+    <div id="sheet-day-body"></div>
+    <div class="sheet-actions">
+      <button type="button" class="btn-primary" id="btn-sheet-edit-day">Edit Day</button>
+      <button type="button" class="btn-secondary" data-close-dialog="sheet-day-detail">Close</button>
+    </div>
+  </dialog>
+
+  <!-- CSV Import Preview Sheet -->
+  <dialog id="sheet-import-preview" class="ios-sheet" aria-labelledby="sheet-import-title">
+    <div class="sheet-grabber"></div>
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheet-import-title">Import CSV</h2>
+      <button type="button" class="sheet-close-btn" data-close-dialog="sheet-import-preview" aria-label="Close">×</button>
+    </div>
+    <div id="sheet-import-body" class="detail-text-box"></div>
+    <div class="sheet-actions">
+      <button type="button" class="btn-primary" id="btn-import-merge">Merge with Existing</button>
+      <button type="button" class="btn-danger-ghost" id="btn-import-replace">Replace All Data</button>
+      <button type="button" class="btn-secondary" data-close-dialog="sheet-import-preview">Cancel</button>
+    </div>
+  </dialog>
+
+  <!-- Confirm Action Sheet -->
+  <dialog id="sheet-confirm" class="ios-sheet" aria-labelledby="sheet-confirm-title">
+    <div class="sheet-grabber"></div>
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheet-confirm-title">Confirm</h2>
+      <button type="button" class="sheet-close-btn" data-close-dialog="sheet-confirm" aria-label="Close">×</button>
+    </div>
+    <p id="sheet-confirm-message" style="margin:0;font-size:15px;line-height:1.45;color:var(--text-secondary)"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn-danger-ghost" id="btn-confirm-proceed">Confirm</button>
+      <button type="button" class="btn-secondary" data-close-dialog="sheet-confirm">Cancel</button>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. Local Date Utilities (Zero Timezone Shift Bugs)
+         ====================================================================== */
+      const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const WEEKDAYS_LETTER = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+      const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const MONTH_NAME_MAP = {
+        jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3,
+        apr: 4, april: 4, may: 5, jun: 6, june: 6, jul: 7, july: 7,
+        aug: 8, august: 8, sep: 9, sept: 9, september: 9, oct: 10, october: 10,
+        nov: 11, november: 11, dec: 12, december: 12
+      };
+
+      function pad2(n) {
+        return n < 10 ? '0' + n : String(n);
+      }
+
+      function toDateKey(date) {
+        return date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate());
+      }
+
+      function todayKey() {
+        return toDateKey(new Date());
+      }
+
+      function fromDateKey(key) {
+        const parts = key.split('-');
+        return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 12, 0, 0, 0);
+      }
+
+      function addDays(key, delta) {
+        const d = fromDateKey(key);
+        d.setDate(d.getDate() + delta);
+        return toDateKey(d);
+      }
+
+      function formatDisplayDate(key) {
+        const d = fromDateKey(key);
+        return WEEKDAYS_SHORT[d.getDay()] + ', ' + MONTHS_SHORT[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+      }
+
+      function formatCsvDate(key) {
+        return formatDisplayDate(key);
+      }
+
+      function makeMonthKey(year, month1) {
+        return year + '-' + pad2(month1);
+      }
+
+      function parseMonthKey(mKey) {
+        const p = mKey.split('-');
+        return { year: Number(p[0]), month: Number(p[1]) };
+      }
+
+      function addMonths(mKey, delta) {
+        const { year, month } = parseMonthKey(mKey);
+        const total = year * 12 + (month - 1) + delta;
+        const ny = Math.floor(total / 12);
+        const nm = (total % 12 + 12) % 12 + 1;
+        return makeMonthKey(ny, nm);
+      }
+
+      function daysInMonth(year, month1) {
+        return new Date(year, month1, 0).getDate();
+      }
+
+      function isValidYmd(y, m, d) {
+        if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return false;
+        if (y < 1900 || y > 2200 || m < 1 || m > 12 || d < 1) return false;
+        return d <= daysInMonth(y, m);
+      }
+
+      function parseCsvDate(raw) {
+        if (!raw) return null;
+        const str = String(raw).trim();
+        if (!str) return null;
+
+        // 1. YYYY-MM-DD
+        let m = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+        if (m) {
+          const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+          return isValidYmd(y, mo, d) ? (y + '-' + pad2(mo) + '-' + pad2(d)) : null;
+        }
+
+        // 2. "Fri, Jul 31, 2026" or "Jul 31, 2026"
+        m = str.match(/^(?:[A-Za-z]+,\s*)?([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})$/);
+        if (m) {
+          const mo = MONTH_NAME_MAP[m[1].toLowerCase()];
+          const d = Number(m[2]);
+          const y = Number(m[3]);
+          return isValidYmd(y, mo, d) ? (y + '-' + pad2(mo) + '-' + pad2(d)) : null;
+        }
+
+        // 3. M/D/YYYY
+        m = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (m) {
+          const mo = Number(m[1]), d = Number(m[2]), y = Number(m[3]);
+          return isValidYmd(y, mo, d) ? (y + '-' + pad2(mo) + '-' + pad2(d)) : null;
+        }
+
+        return null;
+      }
+
+      /* ======================================================================
+         2. Constants, Metadata & Theme Registry
+         ====================================================================== */
+      const THEMES = [
+        { id: 'classic',    name: 'iOS Classic',    swatches: ['#007AFF', '#30B357', '#F5B700', '#FF8A00', '#FF3B30'] },
+        { id: 'botanical',  name: 'Botanical',      swatches: ['#2E7D5B', '#2E8B57', '#D4B44A', '#DC7B3B', '#C0392B'] },
+        { id: 'oceanic',    name: 'Oceanic',        swatches: ['#00838F', '#00A896', '#F2C14E', '#F78154', '#D64550'] },
+        { id: 'midnight',   name: 'Midnight Berry', swatches: ['#5E5CE6', '#2BD98D', '#FFD166', '#FF7F51', '#EF476F'] },
+        { id: 'accessible', name: 'Colorblind Safe',swatches: ['#0072B2', '#0072B2', '#56B4E9', '#E69F00', '#D55E00'] }
+      ];
+
+      const THEME_BG_MAP = {
+        light: { classic: '#F2F2F7', botanical: '#F3F5F2', oceanic: '#F1F6F7', midnight: '#F3F3F8', accessible: '#F4F5F7' },
+        dark:  { classic: '#000000', botanical: '#0B0F0D', oceanic: '#071012', midnight: '#090910', accessible: '#0B0C0E' }
+      };
+
+      const FEELING_META = {
+        '-3': { label: '-3', word: 'Rough',   varName: '--cal-feel-n3' },
+        '-2': { label: '-2', word: 'Low',     varName: '--cal-feel-n2' },
+        '-1': { label: '-1', word: 'Off',     varName: '--cal-feel-n1' },
+        '0':  { label: '0',  word: 'Neutral', varName: '--cal-feel-0'  },
+        '1':  { label: '+1', word: 'Good',    varName: '--cal-feel-p1' },
+        '2':  { label: '+2', word: 'Great',   varName: '--cal-feel-p2' },
+        '3':  { label: '+3', word: 'Amazing', varName: '--cal-feel-p3' }
+      };
+
+      function getDrinkMeta(val) {
+        if (val <= 0) return { display: '0',  tier: 'Best',  varName: '--cal-drink-best' };
+        if (val <= 2) return { display: String(val), tier: 'OK',   varName: '--cal-drink-ok' };
+        if (val <= 4) return { display: String(val), tier: 'Bad',  varName: '--cal-drink-bad' };
+        return             { display: '5+', tier: 'Worst', varName: '--cal-drink-worst' };
+      }
+
+      const DEFAULT_SETTINGS = {
+        theme: 'classic',
+        mode: 'system',
+        weekStart: 0,
+        defaultSpan: 6,
+        monthOrder: 'asc'
+      };
+
+      /* ======================================================================
+         3. Bulletproof Dual-Engine Storage (IndexedDB + LocalStorage Mirror)
+         ====================================================================== */
+      const LS_ENTRIES_KEY = 'dailylog_v1_entries';
+      const LS_SETTINGS_KEY = 'dailylog_v1_settings';
+      const LS_META_KEY = 'dailylog_v1_meta';
+
+      const StorageEngine = (function () {
+        const DB_NAME = 'DailyLogDB';
+        const DB_VERSION = 1;
+        let db = null;
+
+        function openDB() {
+          return new Promise((resolve) => {
+            if (!('indexedDB' in window)) {
+              resolve(null);
+              return;
+            }
+            try {
+              const req = indexedDB.open(DB_NAME, DB_VERSION);
+              req.onupgradeneeded = function (e) {
+                const database = e.target.result;
+                if (!database.objectStoreNames.contains('entries')) {
+                  database.createObjectStore('entries', { keyPath: 'date' });
+                }
+                if (!database.objectStoreNames.contains('meta')) {
+                  database.createObjectStore('meta', { keyPath: 'key' });
+                }
+              };
+              req.onsuccess = function (e) {
+                db = e.target.result;
+                resolve(db);
+              };
+              req.onerror = function () { resolve(null); };
+              req.onblocked = function () { resolve(null); };
+            } catch (err) {
+              resolve(null);
+            }
+          });
+        }
+
+        function idbGetAll(storeName) {
+          return new Promise((resolve) => {
+            if (!db) return resolve([]);
+            try {
+              const tx = db.transaction(storeName, 'readonly');
+              const store = tx.objectStore(storeName);
+              const req = store.getAll();
+              req.onsuccess = () => resolve(req.result || []);
+              req.onerror = () => resolve([]);
+            } catch (err) {
+              resolve([]);
+            }
+          });
+        }
+
+        function idbPut(storeName, obj) {
+          return new Promise((resolve) => {
+            if (!db) return resolve(false);
+            try {
+              const tx = db.transaction(storeName, 'readwrite');
+              tx.objectStore(storeName).put(obj);
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+            } catch (err) {
+              resolve(false);
+            }
+          });
+        }
+
+        function idbDelete(storeName, key) {
+          return new Promise((resolve) => {
+            if (!db) return resolve(false);
+            try {
+              const tx = db.transaction(storeName, 'readwrite');
+              tx.objectStore(storeName).delete(key);
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+            } catch (err) {
+              resolve(false);
+            }
+          });
+        }
+
+        function idbReplaceAllEntries(entriesArray) {
+          return new Promise((resolve) => {
+            if (!db) return resolve(false);
+            try {
+              const tx = db.transaction('entries', 'readwrite');
+              const store = tx.objectStore('entries');
+              store.clear();
+              for (const item of entriesArray) {
+                store.put(item);
+              }
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+            } catch (err) {
+              resolve(false);
+            }
+          });
+        }
+
+        function readLSJson(key, fallback) {
+          try {
+            const raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+          } catch (err) {
+            return fallback;
+          }
+        }
+
+        function writeLSJson(key, val) {
+          try {
+            localStorage.setItem(key, JSON.stringify(val));
+            return true;
+          } catch (err) {
+            return false;
+          }
+        }
+
+        function syncEntriesToLS(map) {
+          const obj = {};
+          map.forEach((val, key) => { obj[key] = val; });
+          writeLSJson(LS_ENTRIES_KEY, obj);
+        }
+
+        async function init() {
+          await openDB();
+
+          // Reconcile entries from localStorage & IndexedDB by updatedAt
+          const lsEntriesObj = readLSJson(LS_ENTRIES_KEY, {});
+          const idbEntriesArr = await idbGetAll('entries');
+
+          const merged = new Map();
+          if (lsEntriesObj && typeof lsEntriesObj === 'object') {
+            for (const key of Object.keys(lsEntriesObj)) {
+              const rec = normalizeEntry(lsEntriesObj[key], key);
+              if (rec) merged.set(rec.date, rec);
+            }
+          }
+
+          let needsLSSync = false;
+          for (const raw of idbEntriesArr) {
+            const rec = normalizeEntry(raw);
+            if (!rec) continue;
+            const existing = merged.get(rec.date);
+            if (!existing || (rec.updatedAt || 0) > (existing.updatedAt || 0)) {
+              merged.set(rec.date, rec);
+              needsLSSync = true;
+            }
+          }
+
+          if (needsLSSync) {
+            syncEntriesToLS(merged);
+          }
+          // Ensure IDB has any entries only in LS
+          if (db) {
+            const idbSet = new Map(idbEntriesArr.map((r) => [r.date, r.updatedAt || 0]));
+            merged.forEach((rec, key) => {
+              const idbTs = idbSet.get(key);
+              if (idbTs === undefined || (rec.updatedAt || 0) > idbTs) {
+                idbPut('entries', rec);
+              }
+            });
+          }
+
+          // Reconcile settings & meta
+          const lsSettings = Object.assign({}, DEFAULT_SETTINGS, readLSJson(LS_SETTINGS_KEY, {}));
+          const lsMeta = Object.assign({ lastSavedAt: null, lastExportAt: null }, readLSJson(LS_META_KEY, {}));
+
+          const idbMetaArr = await idbGetAll('meta');
+          const idbMetaMap = new Map(idbMetaArr.map((m) => [m.key, m.value]));
+
+          if (!localStorage.getItem(LS_SETTINGS_KEY) && idbMetaMap.has('settings')) {
+            Object.assign(lsSettings, idbMetaMap.get('settings'));
+            writeLSJson(LS_SETTINGS_KEY, lsSettings);
+          } else {
+            idbPut('meta', { key: 'settings', value: lsSettings });
+          }
+
+          if (idbMetaMap.has('meta')) {
+            const im = idbMetaMap.get('meta');
+            if ((im.lastSavedAt || 0) > (lsMeta.lastSavedAt || 0)) lsMeta.lastSavedAt = im.lastSavedAt;
+            if ((im.lastExportAt || 0) > (lsMeta.lastExportAt || 0)) lsMeta.lastExportAt = im.lastExportAt;
+            writeLSJson(LS_META_KEY, lsMeta);
+          } else {
+            idbPut('meta', { key: 'meta', value: lsMeta });
+          }
+
+          let persisted = false;
+          try {
+            if (navigator.storage && navigator.storage.persist) {
+              persisted = await navigator.storage.persist();
+            }
+          } catch (err) {
+            persisted = false;
+          }
+
+          return {
+            entries: merged,
+            settings: lsSettings,
+            meta: lsMeta,
+            hasIDB: Boolean(db),
+            persisted
+          };
+        }
+
+        function saveEntry(entriesMap, record) {
+          entriesMap.set(record.date, record);
+          syncEntriesToLS(entriesMap);
+          idbPut('entries', record);
+        }
+
+        function deleteEntry(entriesMap, dateKey) {
+          entriesMap.delete(dateKey);
+          syncEntriesToLS(entriesMap);
+          idbDelete('entries', dateKey);
+        }
+
+        function replaceAllEntries(entriesMap, newEntriesArray) {
+          entriesMap.clear();
+          for (const rec of newEntriesArray) {
+            entriesMap.set(rec.date, rec);
+          }
+          syncEntriesToLS(entriesMap);
+          idbReplaceAllEntries(newEntriesArray);
+        }
+
+        function saveSettings(settings) {
+          writeLSJson(LS_SETTINGS_KEY, settings);
+          idbPut('meta', { key: 'settings', value: settings });
+        }
+
+        function saveMeta(meta) {
+          writeLSJson(LS_META_KEY, meta);
+          idbPut('meta', { key: 'meta', value: meta });
+        }
+
+        return {
+          init,
+          saveEntry,
+          deleteEntry,
+          replaceAllEntries,
+          saveSettings,
+          saveMeta
+        };
+      })();
+
+      function clampInt(val, min, max, fallback) {
+        const n = parseInt(val, 10);
+        if (Number.isNaN(n)) return fallback;
+        return Math.min(max, Math.max(min, n));
+      }
+
+      function normalizeEntry(raw, fallbackDate) {
+        if (!raw || typeof raw !== 'object') return null;
+        const date = parseCsvDate(raw.date || fallbackDate);
+        if (!date) return null;
+        return {
+          date,
+          item: typeof raw.item === 'string' ? raw.item : String(raw.item || ''),
+          notes: typeof raw.notes === 'string' ? raw.notes : String(raw.notes || ''),
+          feeling: clampInt(raw.feeling, -3, 3, 0),
+          drinks: clampInt(raw.drinks, 0, 5, 0),
+          workout: Boolean(raw.workout),
+          updatedAt: Number(raw.updatedAt) || Date.now()
+        };
+      }
+
+      /* ======================================================================
+         4. Application State
+         ====================================================================== */
+      const state = {
+        activeTab: 'log',
+        selectedDate: todayKey(),
+        entries: new Map(),
+        settings: Object.assign({}, DEFAULT_SETTINGS),
+        meta: { lastSavedAt: null, lastExportAt: null },
+        hasIDB: false,
+        persisted: false,
+
+        // Trends state
+        metricA: 'drinks',
+        metricB: 'workout',
+        compareMode: false,
+        rangeSpan: 6,     // 3 | 6 | 12 | 'all'
+        rangeOffset: 0,   // months shifted backward from anchor
+
+        // Pending text flush
+        pendingTextTimer: null,
+        pendingImportRows: null,
+        confirmCallback: null
+      };
+
+      /* ======================================================================
+         5. RFC 4180 CSV Parser & Exporter
+         ====================================================================== */
+      function parseCsvRfc4180(text) {
+        let src = String(text || '');
+        if (src.charCodeAt(0) === 0xFEFF) src = src.slice(1); // Strip UTF-8 BOM
+
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < src.length; i++) {
+          const ch = src[i];
+          if (inQuotes) {
+            if (ch === '"') {
+              if (src[i + 1] === '"') {
+                field += '"';
+                i++;
+              } else {
+                inQuotes = false;
+              }
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(field);
+              field = '';
+            } else if (ch === '\r') {
+              if (src[i + 1] === '\n') i++;
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = '';
+            } else if (ch === '\n') {
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = '';
+            } else {
+              field += ch;
+            }
+          }
+        }
+        if (field.length > 0 || row.length > 0) {
+          row.push(field);
+          rows.push(row);
+        }
+        return rows.filter((r) => r.some((cell) => cell.trim() !== ''));
+      }
+
+      function parseBoolCell(val) {
+        const s = String(val || '').trim().toLowerCase();
+        return s === 'true' || s === '1' || s === 'yes' || s === 'y';
+      }
+
+      function parseImportedCsv(text) {
+        const matrix = parseCsvRfc4180(text);
+        if (matrix.length < 2) {
+          return { entries: [], skipped: 0, error: 'CSV file appears empty or missing data rows.' };
+        }
+
+        const headers = matrix[0].map((h) => h.trim().toLowerCase());
+        const idxDate = headers.indexOf('date');
+        const idxItem = headers.indexOf('item');
+        const idxNotes = headers.indexOf('notes');
+        const idxFeeling = headers.indexOf('feeling');
+        const idxDrinks = headers.indexOf('drinks');
+        let idxWorkout = headers.indexOf('work out');
+        if (idxWorkout === -1) idxWorkout = headers.indexOf('workout');
+
+        if (idxDate === -1) {
+          return { entries: [], skipped: matrix.length - 1, error: 'Missing required "Date" column.' };
+        }
+
+        const byDate = new Map();
+        let skipped = 0;
+        const now = Date.now();
+
+        for (let i = 1; i < matrix.length; i++) {
+          const r = matrix[i];
+          const dateKey = parseCsvDate(r[idxDate]);
+          if (!dateKey) {
+            skipped++;
+            continue;
+          }
+          const rec = {
+            date: dateKey,
+            item: idxItem !== -1 ? (r[idxItem] || '') : '',
+            notes: idxNotes !== -1 ? (r[idxNotes] || '') : '',
+            feeling: idxFeeling !== -1 ? clampInt(r[idxFeeling], -3, 3, 0) : 0,
+            drinks: idxDrinks !== -1 ? clampInt(r[idxDrinks], 0, 5, 0) : 0,
+            workout: idxWorkout !== -1 ? parseBoolCell(r[idxWorkout]) : false,
+            updatedAt: now
+          };
+          byDate.set(dateKey, rec);
+        }
+
+        const entries = Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+        return { entries, skipped, error: null };
+      }
+
+      function csvEscapeField(val) {
+        const s = String(val === null || val === undefined ? '' : val);
+        if (/[",\r\n]/.test(s)) {
+          return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+      }
+
+      function generateCsvString() {
+        const header = 'Date,Item,Notes,Feeling,Drinks,Work Out';
+        const sorted = Array.from(state.entries.values()).sort((a, b) => a.date.localeCompare(b.date));
+        const lines = [header];
+        for (const e of sorted) {
+          const dateCell = '"' + formatCsvDate(e.date) + '"';
+          const itemCell = csvEscapeField(e.item);
+          const notesCell = csvEscapeField(e.notes);
+          const feelingCell = String(clampInt(e.feeling, -3, 3, 0));
+          const drinksCell = String(clampInt(e.drinks, 0, 5, 0)); // Strictly numeric 0..5
+          const workoutCell = e.workout ? 'TRUE' : 'FALSE';
+          lines.push([dateCell, itemCell, notesCell, feelingCell, drinksCell, workoutCell].join(','));
+        }
+        return lines.join('\r\n');
+      }
+
+      /* ======================================================================
+         6. DOM References & Helpers
+         ====================================================================== */
+      const $ = (id) => document.getElementById(id);
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function getCssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      function formatRelativeTime(ts) {
+        if (!ts) return 'Never';
+        const diffSec = Math.round((Date.now() - ts) / 1000);
+        if (diffSec < 10) return 'Just now';
+        if (diffSec < 60) return diffSec + 's ago';
+        const diffMin = Math.round(diffSec / 60);
+        if (diffMin < 60) return diffMin + 'm ago';
+        const d = new Date(ts);
+        return MONTHS_SHORT[d.getMonth()] + ' ' + d.getDate() + ', ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+      }
+
+      function autoResizeNotes() {
+        const ta = $('input-notes');
+        ta.style.height = 'auto';
+        ta.style.height = Math.max(72, ta.scrollHeight) + 'px';
+      }
+
+      /* ======================================================================
+         7. Theme & Appearance Controller
+         ====================================================================== */
+      function applyThemeAndMode() {
+        const mode = state.settings.mode || 'system';
+        const theme = state.settings.theme || 'classic';
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const resolved = mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode;
+
+        const root = document.documentElement;
+        root.setAttribute('data-theme', theme);
+        root.setAttribute('data-mode', mode);
+        root.setAttribute('data-resolved-mode', resolved);
+
+        const metaTheme = $('meta-theme-color');
+        if (metaTheme) {
+          metaTheme.setAttribute('content', (THEME_BG_MAP[resolved] && THEME_BG_MAP[resolved][theme]) || '#F2F2F7');
+        }
+      }
+
+      /* ======================================================================
+         8. Tab 1: Daily Log Rendering & Persistence
+         ====================================================================== */
+      function buildStepPills() {
+        const fWrap = $('feeling-pills');
+        fWrap.innerHTML = '';
+        for (let v = -3; v <= 3; v++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'step-pill tabular';
+          btn.dataset.val = String(v);
+          btn.textContent = v > 0 ? '+' + v : String(v);
+          btn.addEventListener('click', () => {
+            $('input-feeling').value = String(v);
+            commitCurrentFormEntry();
+          });
+          fWrap.appendChild(btn);
+        }
+
+        const dWrap = $('drinks-pills');
+        dWrap.innerHTML = '';
+        for (let v = 0; v <= 5; v++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'step-pill tabular';
+          btn.dataset.val = String(v);
+          btn.textContent = v === 5 ? '5+' : String(v);
+          btn.addEventListener('click', () => {
+            $('input-drinks').value = String(v);
+            commitCurrentFormEntry();
+          });
+          dWrap.appendChild(btn);
+        }
+      }
+
+      function updateLogBadgesVisual(feelingVal, drinksVal, workoutVal) {
+        const fMeta = FEELING_META[String(feelingVal)] || FEELING_META['0'];
+        const fColor = getCssVar(fMeta.varName) || 'var(--accent)';
+        const fBadge = $('feeling-badge');
+        fBadge.style.background = fColor;
+        fBadge.style.color = '#FFFFFF';
+        $('feeling-badge-text').textContent = fMeta.label + ' · ' + fMeta.word;
+
+        $('feeling-pills').querySelectorAll('.step-pill').forEach((btn) => {
+          const active = Number(btn.dataset.val) === feelingVal;
+          btn.classList.toggle('active', active);
+          btn.style.background = active ? fColor : '';
+          btn.style.color = active ? '#FFFFFF' : '';
+        });
+
+        const dMeta = getDrinkMeta(drinksVal);
+        const dColor = getCssVar(dMeta.varName) || 'var(--accent)';
+        const dBadge = $('drinks-badge');
+        dBadge.style.background = dColor;
+        dBadge.style.color = dMeta.tier === 'OK' ? '#1C1C1E' : '#FFFFFF';
+        $('drinks-badge-text').textContent = dMeta.display + ' · ' + dMeta.tier;
+
+        $('drinks-pills').querySelectorAll('.step-pill').forEach((btn) => {
+          const active = Number(btn.dataset.val) === drinksVal;
+          btn.classList.toggle('active', active);
+          btn.style.background = active ? dColor : '';
+          btn.style.color = active ? (dMeta.tier === 'OK' ? '#1C1C1E' : '#FFFFFF') : '';
+        });
+
+        $('workout-status-sub').textContent = workoutVal ? 'Completed' : 'Not yet';
+        $('workout-icon-badge').classList.toggle('workout-on', workoutVal);
+      }
+
+      function renderLogTab() {
+        const key = state.selectedDate;
+        const entry = state.entries.get(key);
+        const isLogged = Boolean(entry);
+
+        $('selected-date-label').textContent = formatDisplayDate(key);
+        $('native-date-picker').value = key;
+        $('btn-jump-today').hidden = (key === todayKey());
+
+        const pill = $('log-status-pill');
+        pill.classList.toggle('logged', isLogged);
+        $('log-status-text').textContent = isLogged ? 'Saved' : 'Not Logged';
+
+        const feeling = entry ? entry.feeling : 0;
+        const drinks = entry ? entry.drinks : 0;
+        const workout = entry ? entry.workout : false;
+        const item = entry ? entry.item : '';
+        const notes = entry ? entry.notes : '';
+
+        $('input-feeling').value = String(feeling);
+        $('input-drinks').value = String(drinks);
+        $('input-workout').checked = workout;
+        $('input-item').value = item;
+        $('btn-clear-item').hidden = !item;
+        $('input-notes').value = notes;
+        autoResizeNotes();
+
+        updateLogBadgesVisual(feeling, drinks, workout);
+
+        $('btn-log-day').hidden = isLogged;
+        $('btn-clear-day').hidden = !isLogged;
+      }
+
+      function readCurrentFormRecord() {
+        return {
+          date: state.selectedDate,
+          item: $('input-item').value,
+          notes: $('input-notes').value,
+          feeling: clampInt($('input-feeling').value, -3, 3, 0),
+          drinks: clampInt($('input-drinks').value, 0, 5, 0),
+          workout: Boolean($('input-workout').checked),
+          updatedAt: Date.now()
+        };
+      }
+
+      function commitCurrentFormEntry() {
+        clearTimeout(state.pendingTextTimer);
+        state.pendingTextTimer = null;
+
+        const rec = readCurrentFormRecord();
+        StorageEngine.saveEntry(state.entries, rec);
+        state.meta.lastSavedAt = rec.updatedAt;
+        StorageEngine.saveMeta(state.meta);
+
+        updateLogBadgesVisual(rec.feeling, rec.drinks, rec.workout);
+        $('log-status-pill').classList.add('logged');
+        $('log-status-text').textContent = 'Saved';
+        $('btn-log-day').hidden = true;
+        $('btn-clear-day').hidden = false;
+        $('btn-clear-item').hidden = !rec.item;
+      }
+
+      function flushPendingText() {
+        if (state.pendingTextTimer) {
+          commitCurrentFormEntry();
+        }
+      }
+
+      function selectDate(newKey) {
+        if (!newKey) return;
+        flushPendingText();
+        state.selectedDate = newKey;
+        renderLogTab();
+      }
+
+      /* ======================================================================
+         9. Tab 2: Trends Calendar Rendering (Strict Color-Only Cells)
+         ====================================================================== */
+      function getMetricColorVar(metric, entry) {
+        if (!entry) return '--cal-empty';
+        if (metric === 'drinks') {
+          return getDrinkMeta(entry.drinks).varName;
+        }
+        if (metric === 'feeling') {
+          return (FEELING_META[String(entry.feeling)] || FEELING_META['0']).varName;
+        }
+        return entry.workout ? '--cal-workout-yes' : '--cal-workout-no';
+      }
+
+      function getMetricTitle(metric) {
+        if (metric === 'drinks') return 'Drinks';
+        if (metric === 'feeling') return 'Feeling';
+        return 'Work Out';
+      }
+
+      function describeCellAria(dateKey, metric, entry) {
+        const dStr = formatDisplayDate(dateKey);
+        if (!entry) return dStr + ': Not logged';
+        if (metric === 'drinks') {
+          const dm = getDrinkMeta(entry.drinks);
+          return dStr + ': ' + dm.display + ' drinks (' + dm.tier + ')';
+        }
+        if (metric === 'feeling') {
+          const fm = FEELING_META[String(entry.feeling)] || FEELING_META['0'];
+          return dStr + ': Feeling ' + fm.label + ' (' + fm.word + ')';
+        }
+        return dStr + ': Work Out ' + (entry.workout ? 'Yes' : 'No');
+      }
+
+      function getLegendDescriptors(metric) {
+        if (metric === 'drinks') {
+          return [
+            { label: '0 Best',   varName: '--cal-drink-best' },
+            { label: '1–2 OK',   varName: '--cal-drink-ok' },
+            { label: '3–4 Bad',  varName: '--cal-drink-bad' },
+            { label: '5+ Worst', varName: '--cal-drink-worst' }
+          ];
+        }
+        if (metric === 'feeling') {
+          return [
+            { label: '-3', varName: '--cal-feel-n3' },
+            { label: '-2', varName: '--cal-feel-n2' },
+            { label: '-1', varName: '--cal-feel-n1' },
+            { label: '0',  varName: '--cal-feel-0' },
+            { label: '+1', varName: '--cal-feel-p1' },
+            { label: '+2', varName: '--cal-feel-p2' },
+            { label: '+3', varName: '--cal-feel-p3' }
+          ];
+        }
+        return [
+          { label: 'Yes', varName: '--cal-workout-yes' },
+          { label: 'No',  varName: '--cal-workout-no' }
+        ];
+      }
+
+      function getVisibleMonthKeys() {
+        const today = todayKey();
+        let latestDate = today;
+        let earliestDate = today;
+
+        if (state.entries.size > 0) {
+          const keys = Array.from(state.entries.keys()).sort();
+          earliestDate = keys[0];
+          const maxLogged = keys[keys.length - 1];
+          // Anchor to latest logged date if today has no entry or imported data is in the future/past
+          latestDate = maxLogged > today ? maxLogged : (state.entries.has(today) ? today : maxLogged);
+        }
+
+        const latestM = latestDate.slice(0, 7);
+        const earliestM = earliestDate.slice(0, 7);
+        let months = [];
+
+        if (state.rangeSpan === 'all') {
+          let cur = earliestM;
+          while (cur <= latestM) {
+            months.push(cur);
+            cur = addMonths(cur, 1);
+            if (months.length > 120) break;
+          }
+        } else {
+          const count = Number(state.rangeSpan) || 6;
+          const endM = addMonths(latestM, -state.rangeOffset);
+          for (let i = count - 1; i >= 0; i--) {
+            months.push(addMonths(endM, -i));
+          }
+        }
+
+        if (state.settings.monthOrder === 'desc') {
+          months = months.slice().reverse();
+        }
+        return { months, latestM, earliestM };
+      }
+
+      function buildMonthGridElement(mKey, metric, includeWeekdayHeader) {
+        const { year, month } = parseMonthKey(mKey);
+        const weekStart = Number(state.settings.weekStart) || 0;
+        const today = todayKey();
+
+        const wrap = document.createElement('div');
+
+        if (includeWeekdayHeader) {
+          const wRow = document.createElement('div');
+          wRow.className = 'weekday-row';
+          for (let i = 0; i < 7; i++) {
+            const wd = document.createElement('div');
+            wd.className = 'weekday-hdr';
+            wd.textContent = WEEKDAYS_LETTER[(weekStart + i) % 7];
+            wRow.appendChild(wd);
+          }
+          wrap.appendChild(wRow);
+        }
+
+        const grid = document.createElement('div');
+        grid.className = 'cal-grid';
+
+        const firstDayOfWeek = new Date(year, month - 1, 1, 12, 0, 0).getDay();
+        const leadingSpacers = (firstDayOfWeek - weekStart + 7) % 7;
+        for (let s = 0; s < leadingSpacers; s++) {
+          const sp = document.createElement('div');
+          sp.className = 'cal-spacer';
+          sp.setAttribute('aria-hidden', 'true');
+          grid.appendChild(sp);
+        }
+
+        const totalDays = daysInMonth(year, month);
+        for (let d = 1; d <= totalDays; d++) {
+          const dateKey = mKey + '-' + pad2(d);
+          const entry = state.entries.get(dateKey);
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = 'cal-cell';
+          if (dateKey === today) cell.classList.add('is-today');
+          if (dateKey > today) cell.classList.add('is-future');
+
+          cell.style.backgroundColor = 'var(' + getMetricColorVar(metric, entry) + ')';
+          cell.setAttribute('aria-label', describeCellAria(dateKey, metric, entry));
+          cell.dataset.date = dateKey;
+          // Strictly NO textContent or innerHTML inside .cal-cell
+          grid.appendChild(cell);
+        }
+
+        wrap.appendChild(grid);
+        return wrap;
+      }
+
+      function computeRangeStats(months, metric) {
+        const monthSet = new Set(months);
+        const list = [];
+        state.entries.forEach((e) => {
+          if (monthSet.has(e.date.slice(0, 7))) list.push(e);
+        });
+
+        if (list.length === 0) {
+          return [
+            { val: '0', lbl: 'Logged Days' },
+            { val: '—', lbl: metric === 'workout' ? 'Work Out Rate' : 'Average' },
+            { val: '—', lbl: metric === 'drinks' ? 'Best Days' : 'Active Span' }
+          ];
+        }
+
+        if (metric === 'drinks') {
+          const bestCount = list.filter((e) => e.drinks === 0).length;
+          const avg = (list.reduce((s, e) => s + e.drinks, 0) / list.length).toFixed(1);
+          const bestPct = Math.round((bestCount / list.length) * 100) + '%';
+          return [
+            { val: String(list.length), lbl: 'Logged Days' },
+            { val: bestPct, lbl: '0-Drink Best' },
+            { val: avg, lbl: 'Avg / Day' }
+          ];
+        }
+
+        if (metric === 'feeling') {
+          const avgNum = list.reduce((s, e) => s + e.feeling, 0) / list.length;
+          const avgStr = (avgNum > 0 ? '+' : '') + avgNum.toFixed(1);
+          const posCount = list.filter((e) => e.feeling > 0).length;
+          const posPct = Math.round((posCount / list.length) * 100) + '%';
+          return [
+            { val: String(list.length), lbl: 'Logged Days' },
+            { val: avgStr, lbl: 'Avg Feeling' },
+            { val: posPct, lbl: 'Positive Days' }
+          ];
+        }
+
+        const yesCount = list.filter((e) => e.workout).length;
+        const rate = Math.round((yesCount / list.length) * 100) + '%';
+        return [
+          { val: String(list.length), lbl: 'Logged Days' },
+          { val: String(yesCount), lbl: 'Work Outs' },
+          { val: rate, lbl: 'Completion' }
+        ];
+      }
+
+      function renderTrendsTab() {
+        // Sync segmented buttons
+        $('seg-metric-a').querySelectorAll('.seg-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.metric === state.metricA);
+        });
+        $('seg-metric-b').querySelectorAll('.seg-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.metric === state.metricB);
+        });
+        $('seg-range').querySelectorAll('.seg-btn').forEach((b) => {
+          b.classList.toggle('active', String(b.dataset.range) === String(state.rangeSpan));
+        });
+
+        const compareBtn = $('btn-compare-toggle');
+        compareBtn.classList.toggle('active', state.compareMode);
+        compareBtn.setAttribute('aria-pressed', String(state.compareMode));
+        $('compare-toggle-label').textContent = state.compareMode ? '× Single' : '+ Compare';
+        $('compare-bar').hidden = !state.compareMode;
+
+        const isAll = state.rangeSpan === 'all';
+        $('btn-range-prev').disabled = isAll;
+        $('btn-range-next').disabled = isAll || state.rangeOffset <= 0;
+
+        const { months } = getVisibleMonthKeys();
+
+        const container = $('trends-calendar-container');
+        container.innerHTML = '';
+
+        if (!state.compareMode) {
+          $('trends-legend-card').hidden = false;
+          $('compare-sticky-heads').hidden = true;
+
+          // Render legend
+          const legendEl = $('trends-legend-items');
+          legendEl.innerHTML = '';
+          for (const item of getLegendDescriptors(state.metricA)) {
+            const span = document.createElement('span');
+            span.className = 'legend-item';
+            span.innerHTML = '<span class="legend-swatch" style="background:var(' + item.varName + ')"></span>' + item.label;
+            legendEl.appendChild(span);
+          }
+
+          // Render stats
+          const statsEl = $('trends-stats-strip');
+          statsEl.innerHTML = '';
+          for (const st of computeRangeStats(months, state.metricA)) {
+            const box = document.createElement('div');
+            box.className = 'stat-box';
+            box.innerHTML = '<span class="stat-val">' + st.val + '</span><span class="stat-lbl">' + st.lbl + '</span>';
+            statsEl.appendChild(box);
+          }
+
+          const grid = document.createElement('div');
+          grid.className = 'months-grid-single';
+          for (const mKey of months) {
+            const { year, month } = parseMonthKey(mKey);
+            const card = document.createElement('div');
+            card.className = 'month-card';
+            const title = document.createElement('h3');
+            title.className = 'month-title tabular';
+            title.textContent = MONTHS_SHORT[month - 1] + ' ' + year;
+            card.appendChild(title);
+            card.appendChild(buildMonthGridElement(mKey, state.metricA, true));
+            grid.appendChild(card);
+          }
+          container.appendChild(grid);
+        } else {
+          $('trends-legend-card').hidden = true;
+          const stickyHeads = $('compare-sticky-heads');
+          stickyHeads.hidden = false;
+          stickyHeads.innerHTML = '';
+
+          [state.metricA, state.metricB].forEach((m) => {
+            const col = document.createElement('div');
+            col.className = 'compare-col-head';
+            const title = document.createElement('div');
+            title.className = 'compare-col-title';
+            title.textContent = getMetricTitle(m);
+            col.appendChild(title);
+
+            const mini = document.createElement('div');
+            mini.className = 'compare-mini-legend';
+            for (const desc of getLegendDescriptors(m)) {
+              const it = document.createElement('span');
+              it.className = 'compare-mini-item';
+              it.innerHTML = '<span class="compare-mini-dot" style="background:var(' + desc.varName + ')"></span>' + desc.label;
+              mini.appendChild(it);
+            }
+            col.appendChild(mini);
+            stickyHeads.appendChild(col);
+          });
+
+          const list = document.createElement('div');
+          list.className = 'compare-months-list';
+          for (const mKey of months) {
+            const { year, month } = parseMonthKey(mKey);
+            const pairCard = document.createElement('div');
+            pairCard.className = 'compare-month-pair';
+
+            const title = document.createElement('h3');
+            title.className = 'month-title tabular';
+            title.textContent = MONTHS_LONG[month - 1] + ' ' + year;
+            pairCard.appendChild(title);
+
+            const pairGrids = document.createElement('div');
+            pairGrids.className = 'compare-pair-grids';
+            pairGrids.appendChild(buildMonthGridElement(mKey, state.metricA, true));
+            pairGrids.appendChild(buildMonthGridElement(mKey, state.metricB, true));
+            pairCard.appendChild(pairGrids);
+
+            list.appendChild(pairCard);
+          }
+          container.appendChild(list);
+        }
+      }
+
+      /* ======================================================================
+         10. Tab 3: Settings Rendering & Actions
+         ====================================================================== */
+      function renderThemeCards() {
+        const grid = $('theme-picker-grid');
+        grid.innerHTML = '';
+        for (const t of THEMES) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'theme-card' + (state.settings.theme === t.id ? ' active' : '');
+          btn.dataset.themeId = t.id;
+
+          const name = document.createElement('span');
+          name.className = 'theme-name';
+          name.textContent = t.name;
+
+          const swatches = document.createElement('div');
+          swatches.className = 'theme-swatches';
+          for (const hex of t.swatches) {
+            const s = document.createElement('span');
+            s.className = 'theme-swatch';
+            s.style.background = hex;
+            swatches.appendChild(s);
+          }
+
+          btn.appendChild(name);
+          btn.appendChild(swatches);
+          btn.addEventListener('click', () => {
+            state.settings.theme = t.id;
+            StorageEngine.saveSettings(state.settings);
+            applyThemeAndMode();
+            renderThemeCards();
+            if (state.activeTab === 'log') {
+              const rec = readCurrentFormRecord();
+              updateLogBadgesVisual(rec.feeling, rec.drinks, rec.workout);
+            }
+          });
+          grid.appendChild(btn);
+        }
+      }
+
+      function renderSettingsTab() {
+        $('seg-appearance-mode').querySelectorAll('.seg-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.mode === state.settings.mode);
+        });
+        $('seg-week-start').querySelectorAll('.seg-btn').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.week) === Number(state.settings.weekStart));
+        });
+        $('seg-default-span').querySelectorAll('.seg-btn').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.span) === Number(state.settings.defaultSpan));
+        });
+        $('seg-month-order').querySelectorAll('.seg-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.order === state.settings.monthOrder);
+        });
+
+        renderThemeCards();
+
+        // Storage Health
+        const count = state.entries.size;
+        $('stat-total-days').textContent = String(count);
+        if (count > 0) {
+          const keys = Array.from(state.entries.keys()).sort();
+          $('stat-date-range').textContent = keys[0] + ' → ' + keys[keys.length - 1];
+        } else {
+          $('stat-date-range').textContent = '—';
+        }
+        $('stat-last-saved').textContent = formatRelativeTime(state.meta.lastSavedAt);
+        $('stat-last-export').textContent = formatRelativeTime(state.meta.lastExportAt);
+        $('stat-storage-engine').textContent = state.hasIDB ? 'IndexedDB + LocalStorage' : 'LocalStorage';
+        $('stat-persist-status').textContent = state.persisted ? 'Granted' : 'Browser Managed';
+        refreshOfflineStatus();
+
+        // Standalone detection banner
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        $('a2hs-banner').hidden = isStandalone;
+
+        // Share CSV capability check
+        let canShareFiles = false;
+        try {
+          if (navigator.canShare) {
+            const probe = new File(['a'], 'probe.csv', { type: 'text/csv' });
+            canShareFiles = navigator.canShare({ files: [probe] });
+          }
+        } catch (err) {
+          canShareFiles = false;
+        }
+        $('btn-share-csv').hidden = !canShareFiles;
+        $('share-csv-divider').hidden = !canShareFiles;
+      }
+
+      /* ======================================================================
+         11. Dialog Sheets (Day Inspector, Import Preview, Confirm)
+         ====================================================================== */
+      function openDayDetailSheet(dateKey) {
+        const entry = state.entries.get(dateKey);
+        $('sheet-day-title').textContent = formatDisplayDate(dateKey);
+        const body = $('sheet-day-body');
+        body.innerHTML = '';
+
+        if (!entry) {
+          const empty = document.createElement('div');
+          empty.className = 'detail-text-box';
+          empty.style.color = 'var(--text-secondary)';
+          empty.textContent = 'No entry logged for this date.';
+          body.appendChild(empty);
+        } else {
+          const fMeta = FEELING_META[String(entry.feeling)] || FEELING_META['0'];
+          const dMeta = getDrinkMeta(entry.drinks);
+
+          const grid = document.createElement('div');
+          grid.className = 'detail-metrics-grid';
+
+          const fTile = document.createElement('div');
+          fTile.className = 'detail-metric-tile';
+          fTile.innerHTML = '<span class="detail-metric-kicker">Feeling</span>'
+            + '<span class="detail-metric-val" style="color:var(' + fMeta.varName + ')">' + fMeta.label + ' · ' + fMeta.word + '</span>';
+
+          const dTile = document.createElement('div');
+          dTile.className = 'detail-metric-tile';
+          dTile.innerHTML = '<span class="detail-metric-kicker">Drinks</span>'
+            + '<span class="detail-metric-val" style="color:var(' + dMeta.varName + ')">' + dMeta.display + ' · ' + dMeta.tier + '</span>';
+
+          const wTile = document.createElement('div');
+          wTile.className = 'detail-metric-tile';
+          wTile.innerHTML = '<span class="detail-metric-kicker">Work Out</span>'
+            + '<span class="detail-metric-val" style="color:var(' + (entry.workout ? '--cal-workout-yes' : '--text-secondary') + ')">' + (entry.workout ? 'Yes' : 'No') + '</span>';
+
+          grid.appendChild(fTile);
+          grid.appendChild(dTile);
+          grid.appendChild(wTile);
+          body.appendChild(grid);
+
+          if (entry.item || entry.notes) {
+            const box = document.createElement('div');
+            box.className = 'detail-text-box';
+            if (entry.item) {
+              const itemEl = document.createElement('div');
+              itemEl.style.fontWeight = '700';
+              itemEl.style.marginBottom = entry.notes ? '6px' : '0';
+              itemEl.textContent = entry.item;
+              box.appendChild(itemEl);
+            }
+            if (entry.notes) {
+              const notesEl = document.createElement('div');
+              notesEl.style.color = 'var(--text-secondary)';
+              notesEl.textContent = entry.notes;
+              box.appendChild(notesEl);
+            }
+            body.appendChild(box);
+          }
+        }
+
+        const editBtn = $('btn-sheet-edit-day');
+        editBtn.onclick = () => {
+          $('sheet-day-detail').close();
+          state.selectedDate = dateKey;
+          switchTab('log');
+        };
+
+        $('sheet-day-detail').showModal();
+      }
+
+      function openConfirmSheet(title, message, proceedLabel, onProceed) {
+        $('sheet-confirm-title').textContent = title;
+        $('sheet-confirm-message').textContent = message;
+        $('btn-confirm-proceed').textContent = proceedLabel;
+        state.confirmCallback = onProceed;
+        $('sheet-confirm').showModal();
+      }
+
+      /* ======================================================================
+         12. Tab Navigation & Event Wiring
+         ====================================================================== */
+      function switchTab(tabName) {
+        flushPendingText();
+        state.activeTab = tabName;
+
+        document.querySelectorAll('.view-panel').forEach((p) => {
+          p.classList.toggle('active', p.id === 'view-' + tabName);
+        });
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const isAct = btn.dataset.tab === tabName;
+          btn.classList.toggle('active', isAct);
+          btn.setAttribute('aria-selected', String(isAct));
+        });
+
+        if (tabName === 'log') renderLogTab();
+        else if (tabName === 'trends') renderTrendsTab();
+        else if (tabName === 'settings') renderSettingsTab();
+
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      function wireEvents() {
+        // Tab bar
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Dialog close buttons & backdrop tap dismiss
+        document.querySelectorAll('[data-close-dialog]').forEach((btn) => {
+          btn.addEventListener('click', () => $(btn.dataset.closeDialog).close());
+        });
+        document.querySelectorAll('dialog.ios-sheet').forEach((dlg) => {
+          dlg.addEventListener('click', (e) => {
+            if (e.target === dlg) dlg.close();
+          });
+        });
+
+        $('btn-confirm-proceed').addEventListener('click', () => {
+          const cb = state.confirmCallback;
+          state.confirmCallback = null;
+          $('sheet-confirm').close();
+          if (cb) cb();
+        });
+
+        // Log tab: Date navigation
+        $('btn-prev-day').addEventListener('click', () => selectDate(addDays(state.selectedDate, -1)));
+        $('btn-next-day').addEventListener('click', () => selectDate(addDays(state.selectedDate, 1)));
+        $('btn-jump-today').addEventListener('click', () => selectDate(todayKey()));
+        $('native-date-picker').addEventListener('change', (e) => {
+          if (e.target.value) selectDate(e.target.value);
+        });
+
+        // Swipe left/right on date header bar
+        let touchStartX = 0;
+        let touchStartY = 0;
+        const swipeZone = $('date-swipe-zone');
+        swipeZone.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+          }
+        }, { passive: true });
+        swipeZone.addEventListener('touchend', (e) => {
+          if (e.changedTouches.length === 1) {
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+              selectDate(addDays(state.selectedDate, dx < 0 ? 1 : -1));
+            }
+          }
+        }, { passive: true });
+
+        // Log tab: Sliders & Toggle (auto-save immediately)
+        $('input-feeling').addEventListener('input', commitCurrentFormEntry);
+        $('input-drinks').addEventListener('input', commitCurrentFormEntry);
+        $('input-workout').addEventListener('change', commitCurrentFormEntry);
+
+        // Log tab: Debounced text fields
+        const scheduleTextSave = () => {
+          $('btn-clear-item').hidden = !$('input-item').value;
+          autoResizeNotes();
+          clearTimeout(state.pendingTextTimer);
+          state.pendingTextTimer = setTimeout(commitCurrentFormEntry, 350);
+        };
+        $('input-item').addEventListener('input', scheduleTextSave);
+        $('input-item').addEventListener('blur', flushPendingText);
+        $('input-notes').addEventListener('input', scheduleTextSave);
+        $('input-notes').addEventListener('blur', flushPendingText);
+
+        $('btn-clear-item').addEventListener('click', () => {
+          $('input-item').value = '';
+          $('btn-clear-item').hidden = true;
+          commitCurrentFormEntry();
+        });
+
+        $('btn-log-day').addEventListener('click', () => {
+          commitCurrentFormEntry();
+          showToast('Day logged');
+        });
+
+        $('btn-clear-day').addEventListener('click', () => {
+          const targetDate = state.selectedDate;
+          openConfirmSheet(
+            'Clear Entry',
+            'Remove the logged data for ' + formatDisplayDate(targetDate) + '?',
+            'Clear Entry',
+            () => {
+              StorageEngine.deleteEntry(state.entries, targetDate);
+              state.meta.lastSavedAt = Date.now();
+              StorageEngine.saveMeta(state.meta);
+              renderLogTab();
+              showToast('Entry cleared');
+            }
+          );
+        });
+
+        // Trends tab controls
+        $('seg-metric-a').addEventListener('click', (e) => {
+          const btn = e.target.closest('.seg-btn');
+          if (!btn) return;
+          state.metricA = btn.dataset.metric;
+          if (state.compareMode && state.metricB === state.metricA) {
+            state.metricB = ['drinks', 'feeling', 'workout'].find((m) => m !== state.metricA);
+          }
+          renderTrendsTab();
+        });
+
+        $('seg-metric-b').addEventListener('click', (e) => {
+          const btn = e.target.closest('.seg-btn');
+          if (!btn) return;
+          state.metricB = btn.dataset.metric;
+          renderTrendsTab();
+        });
+
+        $('btn-compare-toggle').addEventListener('click', () => {
+          state.compareMode = !state.compareMode;
+          if (state.compareMode && state.metricB === state.metricA) {
+            state.metricB = ['drinks', 'feeling', 'workout'].find((m) => m !== state.metricA);
+          }
+          renderTrendsTab();
+        });
+
+        $('seg-range').addEventListener('click', (e) => {
+          const btn = e.target.closest('.seg-btn');
+          if (!btn) return;
+          state.rangeSpan = btn.dataset.range === 'all' ? 'all' : Number(btn.dataset.range);
+          state.rangeOffset = 0;
+          renderTrendsTab();
+        });
+
+        $('btn-range-prev').addEventListener('click', () => {
+          const step = Math.max(1, Math.min(3, Number(state.rangeSpan) || 3));
+          state.rangeOffset += step;
+          renderTrendsTab();
+        });
+
+        $('btn-range-next').addEventListener('click', () => {
+          const step = Math.max(1, Math.min(3, Number(state.rangeSpan) || 3));
+          state.rangeOffset = Math.max(0, state.rangeOffset - step);
+          renderTrendsTab();
+        });
+
+        // Event delegation for calendar tile tap -> Day Detail Sheet
+        $('trends-calendar-container').addEventListener('click', (e) => {
+          const cell = e.target.closest('.cal-cell');
+          if (cell && cell.dataset.date) {
+            openDayDetailSheet(cell.dataset.date);
+          }
+        });
+
+        // Settings tab controls
+        $('seg-appearance-mode').addEventListener('click', (e) => {
+          const btn = e.target.closest('.seg-btn');
+          if (!btn) return;
+          state.settings.mode = btn.dataset.mode;
+          StorageEngine.saveSettings(state.settings);
+          applyThemeAndMode();
+          renderSettingsTab();
+        });
+
+        $('seg-week-start').addEventListener('click', (e) => {
+          const btn = e.target.closest('.seg-btn');
+          if (!btn) return;
+          state.settings.weekStart = Number(btn.dataset.week);
+          StorageEngine.saveSettings(state.settings);
+          renderSettingsTab();
+        });
+
+        $('seg-default-span').addEventListener('click', (e) => {
+          const btn = e.target.closest('.seg-btn');
+          if (!btn) return;
+          state.settings.defaultSpan = Number(btn.dataset.span);
+          state.rangeSpan = state.settings.defaultSpan;
+          state.rangeOffset = 0;
+          StorageEngine.saveSettings(state.settings);
+          renderSettingsTab();
+        });
+
+        $('seg-month-order').addEventListener('click', (e) => {
+          const btn = e.target.closest('.seg-btn');
+          if (!btn) return;
+          state.settings.monthOrder = btn.dataset.order;
+          StorageEngine.saveSettings(state.settings);
+          renderSettingsTab();
+        });
+
+        // CSV Import
+        $('btn-import-csv').addEventListener('click', () => {
+          $('input-csv-file').value = '';
+          $('input-csv-file').click();
+        });
+
+        $('input-csv-file').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const parsed = parseImportedCsv(reader.result);
+            if (parsed.error || parsed.entries.length === 0) {
+              showToast(parsed.error || 'No valid rows found in CSV');
+              return;
+            }
+            state.pendingImportRows = parsed.entries;
+            const first = parsed.entries[0].date;
+            const last = parsed.entries[parsed.entries.length - 1].date;
+            $('sheet-import-body').innerHTML =
+              '<strong>' + parsed.entries.length + ' days</strong> ready to import'
+              + '<br>Date range: <span class="tabular">' + formatDisplayDate(first) + ' → ' + formatDisplayDate(last) + '</span>'
+              + (parsed.skipped > 0 ? '<br>Skipped invalid/blank rows: ' + parsed.skipped : '');
+            $('sheet-import-preview').showModal();
+          };
+          reader.readAsText(file);
+        });
+
+        $('btn-import-merge').addEventListener('click', () => {
+          if (!state.pendingImportRows) return;
+          for (const rec of state.pendingImportRows) {
+            StorageEngine.saveEntry(state.entries, rec);
+          }
+          state.meta.lastSavedAt = Date.now();
+          StorageEngine.saveMeta(state.meta);
+          state.pendingImportRows = null;
+          $('sheet-import-preview').close();
+          renderSettingsTab();
+          showToast('Merged CSV data');
+        });
+
+        $('btn-import-replace').addEventListener('click', () => {
+          if (!state.pendingImportRows) return;
+          StorageEngine.replaceAllEntries(state.entries, state.pendingImportRows);
+          state.meta.lastSavedAt = Date.now();
+          StorageEngine.saveMeta(state.meta);
+          state.pendingImportRows = null;
+          $('sheet-import-preview').close();
+          renderSettingsTab();
+          showToast('Replaced all data from CSV');
+        });
+
+        // CSV Export
+        $('btn-export-csv').addEventListener('click', () => {
+          flushPendingText();
+          const csv = generateCsvString();
+          const filename = 'Daily-Log-' + todayKey() + '.csv';
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+          state.meta.lastExportAt = Date.now();
+          StorageEngine.saveMeta(state.meta);
+          renderSettingsTab();
+          showToast('Exported ' + filename);
+        });
+
+        // CSV Share (iOS Share Sheet)
+        $('btn-share-csv').addEventListener('click', async () => {
+          flushPendingText();
+          const csv = generateCsvString();
+          const filename = 'Daily-Log-' + todayKey() + '.csv';
+          try {
+            const file = new File([csv], filename, { type: 'text/csv' });
+            await navigator.share({ files: [file], title: 'Daily Log CSV' });
+            state.meta.lastExportAt = Date.now();
+            StorageEngine.saveMeta(state.meta);
+            renderSettingsTab();
+          } catch (err) {
+            if (err && err.name !== 'AbortError') {
+              showToast('Could not open share sheet');
+            }
+          }
+        });
+
+        // Force Refresh App (offline-safe, preserves all data)
+        $('btn-force-refresh').addEventListener('click', async () => {
+          flushPendingText();
+
+          if (!navigator.onLine) {
+            showToast('You’re offline — keeping cached app safe');
+            return;
+          }
+
+          try {
+            const probeRes = await fetch('./index.html?_probe=' + Date.now(), { cache: 'no-store' });
+            if (!probeRes || !probeRes.ok) {
+              showToast('You’re offline — keeping cached app safe');
+              return;
+            }
+          } catch (err) {
+            showToast('You’re offline — keeping cached app safe');
+            return;
+          }
+
+          try {
+            if ('caches' in window) {
+              const keys = await caches.keys();
+              await Promise.all(keys.map((k) => caches.delete(k)));
+            }
+            if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+              const regs = await navigator.serviceWorker.getRegistrations();
+              await Promise.all(regs.map((r) => r.unregister()));
+            }
+          } catch (err) {}
+
+          const url = new URL(window.location.href);
+          url.searchParams.delete('_probe');
+          url.searchParams.set('_refresh', String(Date.now()));
+          window.location.replace(url.toString());
+        });
+
+        // Clear All Data
+        $('btn-clear-all-data').addEventListener('click', () => {
+          openConfirmSheet(
+            'Clear All Data',
+            'This will permanently delete all ' + state.entries.size + ' logged entries on this device. Export a CSV backup first if you want to keep a copy.',
+            'Delete Everything',
+            () => {
+              StorageEngine.replaceAllEntries(state.entries, []);
+              state.meta.lastSavedAt = Date.now();
+              StorageEngine.saveMeta(state.meta);
+              renderSettingsTab();
+              showToast('All data cleared');
+            }
+          );
+        });
+
+        // System color scheme listener
+        if (window.matchMedia) {
+          const mq = window.matchMedia('(prefers-color-scheme: dark)');
+          const onSchemeChange = () => {
+            if (state.settings.mode === 'system') {
+              applyThemeAndMode();
+              if (state.activeTab === 'log') {
+                const rec = readCurrentFormRecord();
+                updateLogBadgesVisual(rec.feeling, rec.drinks, rec.workout);
+              }
+            }
+          };
+          if (mq.addEventListener) mq.addEventListener('change', onSchemeChange);
+        }
+
+        // Flush pending text when app goes to background or closes
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden') flushPendingText();
+        });
+        window.addEventListener('pagehide', flushPendingText);
+      }
+
+      /* ======================================================================
+         13. Offline Service Worker & Bootstrap
+         ====================================================================== */
+      async function refreshOfflineStatus() {
+        const el = $('stat-offline-status');
+        if (!el) return;
+
+        if (window.location.protocol === 'file:' || !('serviceWorker' in navigator)) {
+          el.textContent = 'Unavailable (Open via HTTPS)';
+          return;
+        }
+
+        try {
+          const reg = await navigator.serviceWorker.getRegistration('./');
+          let cachedReady = false;
+          if ('caches' in window) {
+            const hasCache = await caches.has('daily-log-v2');
+            if (hasCache) {
+              const cache = await caches.open('daily-log-v2');
+              const keys = await cache.keys();
+              cachedReady = keys.length > 0;
+            }
+          }
+          if (cachedReady && (navigator.serviceWorker.controller || (reg && reg.active))) {
+            el.textContent = 'Ready (Cached)';
+          } else {
+            el.textContent = 'Caching…';
+          }
+        } catch (err) {
+          el.textContent = 'Caching…';
+        }
+      }
+
+      async function registerOfflineWorker() {
+        if (window.location.protocol === 'file:' || !('serviceWorker' in navigator)) {
+          refreshOfflineStatus();
+          return;
+        }
+        try {
+          const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+          reg.addEventListener('updatefound', () => {
+            const worker = reg.installing;
+            if (!worker) return;
+            worker.addEventListener('statechange', () => {
+              if (worker.state === 'activated' || worker.state === 'installed') {
+                refreshOfflineStatus();
+              }
+            });
+          });
+          navigator.serviceWorker.addEventListener('controllerchange', refreshOfflineStatus);
+          await navigator.serviceWorker.ready;
+          refreshOfflineStatus();
+        } catch (err) {
+          refreshOfflineStatus();
+        }
+      }
+
+      async function boot() {
+        if (window.location.search && window.location.search.indexOf('_refresh=') !== -1) {
+          try {
+            const cleanUrl = new URL(window.location.href);
+            cleanUrl.searchParams.delete('_refresh');
+            window.history.replaceState(null, '', cleanUrl.toString());
+          } catch (err) {}
+        }
+
+        buildStepPills();
+        wireEvents();
+
+        const loaded = await StorageEngine.init();
+        state.entries = loaded.entries;
+        state.settings = loaded.settings;
+        state.meta = loaded.meta;
+        state.hasIDB = loaded.hasIDB;
+        state.persisted = loaded.persisted;
+        state.rangeSpan = state.settings.defaultSpan || 6;
+
+        applyThemeAndMode();
+        renderLogTab();
+        registerOfflineWorker();
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

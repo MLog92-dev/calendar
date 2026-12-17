@@ -114,7 +114,7 @@
       --cal-feel-p3: #1B874B;
 
       --cal-workout-yes: #30B357;
-      --cal-workout-no:  #C7CBD4;
+      --cal-workout-no:  #FF453A;
     }
 
     html[data-resolved-mode="dark"] {
@@ -147,7 +147,7 @@
       --cal-today-ring: #FFFFFF;
 
       --cal-feel-0: #636E82;
-      --cal-workout-no: #464B57;
+      --cal-workout-no: #E5484D;
     }
 
     /* Theme 1: iOS Classic (default above) */
@@ -169,7 +169,7 @@
       --cal-feel-p2: #4B9B6A;
       --cal-feel-p3: #25734A;
       --cal-workout-yes: #2E8B57;
-      --cal-workout-no:  #C4CBC6;
+      --cal-workout-no:  #C84B31;
     }
     html[data-theme="botanical"][data-resolved-mode="dark"] {
       --bg-app: #0B0F0D;
@@ -179,7 +179,7 @@
       --accent: #4CC38A;
       --accent-soft: rgba(76, 195, 138, 0.20);
       --cal-feel-0: #5B6B63;
-      --cal-workout-no: #3E4A43;
+      --cal-workout-no: #D05340;
     }
 
     /* Theme 3: Oceanic */
@@ -199,7 +199,7 @@
       --cal-feel-p2: #2AA69B;
       --cal-feel-p3: #007F77;
       --cal-workout-yes: #00A896;
-      --cal-workout-no:  #BFCED3;
+      --cal-workout-no:  #D64550;
     }
     html[data-theme="oceanic"][data-resolved-mode="dark"] {
       --bg-app: #071012;
@@ -209,7 +209,7 @@
       --accent: #26C6DA;
       --accent-soft: rgba(38, 198, 218, 0.20);
       --cal-feel-0: #546F78;
-      --cal-workout-no: #37494F;
+      --cal-workout-no: #DF535E;
     }
 
     /* Theme 4: Midnight Berry */
@@ -229,7 +229,7 @@
       --cal-feel-p2: #3FCF8E;
       --cal-feel-p3: #14A86B;
       --cal-workout-yes: #2BD98D;
-      --cal-workout-no:  #C6C5D6;
+      --cal-workout-no:  #EF476F;
     }
     html[data-theme="midnight"][data-resolved-mode="dark"] {
       --bg-app: #090910;
@@ -239,7 +239,7 @@
       --accent: #7D7AFF;
       --accent-soft: rgba(125, 122, 255, 0.22);
       --cal-feel-0: #5C5C78;
-      --cal-workout-no: #3B3B52;
+      --cal-workout-no: #F05278;
     }
 
     /* Theme 5: Colorblind Safe (Okabe-Ito inspired) */
@@ -259,7 +259,7 @@
       --cal-feel-p2: #389AD6;
       --cal-feel-p3: #0072B2;
       --cal-workout-yes: #0072B2;
-      --cal-workout-no:  #CBD0D6;
+      --cal-workout-no:  #D55E00;
     }
     html[data-theme="accessible"][data-resolved-mode="dark"] {
       --bg-app: #0B0C0E;
@@ -269,7 +269,7 @@
       --accent: #3BA3E0;
       --accent-soft: rgba(59, 163, 224, 0.22);
       --cal-feel-0: #5B636E;
-      --cal-workout-no: #3E444D;
+      --cal-workout-no: #E06A0D;
     }
 
     /* ==========================================================================
@@ -503,6 +503,109 @@
       width: 22px;
       height: 22px;
       stroke-width: 2;
+    }
+
+    .tabbar-wrap[hidden] {
+      display: none;
+    }
+
+    /* Floating Expandable Bottom-Right Navigation */
+    .fab-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 42;
+      background: rgba(0, 0, 0, 0.16);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+    }
+
+    .fab-backdrop[hidden] {
+      display: none;
+    }
+
+    .fab-nav-wrap {
+      position: fixed;
+      right: calc(18px + var(--safe-right));
+      bottom: calc(18px + var(--safe-bottom));
+      z-index: 45;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .fab-nav-wrap[hidden] {
+      display: none;
+    }
+
+    .fab-menu {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      animation: viewFade 0.18s var(--spring);
+    }
+
+    .fab-menu[hidden] {
+      display: none;
+    }
+
+    .fab-item-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 46px;
+      padding: 0 18px 0 14px;
+      border-radius: 999px;
+      background: var(--bg-tab-glass);
+      -webkit-backdrop-filter: blur(24px) saturate(200%);
+      backdrop-filter: blur(24px) saturate(200%);
+      border: 1px solid var(--border-glass);
+      box-shadow: var(--shadow-glass);
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 600;
+      transition: transform 0.18s var(--spring), background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .fab-item-btn:active {
+      transform: scale(0.95);
+    }
+
+    .fab-item-btn.active {
+      background: var(--accent);
+      color: var(--text-on-accent);
+      border-color: transparent;
+    }
+
+    .fab-item-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke-width: 2;
+    }
+
+    .fab-main-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--text-on-accent);
+      box-shadow: var(--shadow-glass);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s var(--spring), background-color 0.2s ease;
+    }
+
+    .fab-main-btn:active {
+      transform: scale(0.92);
+    }
+
+    .fab-main-btn svg {
+      width: 24px;
+      height: 24px;
+      stroke-width: 2.2;
     }
 
     /* ==========================================================================
@@ -937,8 +1040,22 @@
       transform: scale(0.98);
     }
 
-    .btn-row-hidden[hidden] {
+    .btn-row-hidden[hidden],
+    .btn-danger-ghost[hidden] {
       display: none;
+    }
+
+    .log-fields-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    #log-actions-area {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 6px;
     }
 
     /* ==========================================================================
@@ -982,6 +1099,14 @@
       gap: 8px;
     }
 
+    .trends-row[hidden] {
+      display: none;
+    }
+
+    .trends-row .segmented {
+      width: 100%;
+    }
+
     .compare-toggle-btn {
       min-height: 38px;
       padding: 0 12px;
@@ -1008,7 +1133,8 @@
     }
 
     .compare-bar {
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
       gap: 8px;
     }
@@ -1017,13 +1143,70 @@
       display: none;
     }
 
-    .compare-label {
-      font-size: 12px;
-      font-weight: 700;
+    .compare-select-wrap {
+      position: relative;
+      min-width: 0;
+    }
+
+    .compare-select {
+      width: 100%;
+      min-height: 38px;
+      padding: 6px 28px 6px 12px;
+      border-radius: 12px;
+      border: 0.5px solid var(--border-hairline);
+      background: var(--bg-card-elevated);
+      color: var(--text-primary);
+      font-size: 16px;
+      font-weight: 600;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .compare-select-chevron {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
       color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+    }
+
+    .swap-metrics-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-control);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
+      transition: transform 0.16s var(--spring), background-color 0.16s ease;
+    }
+
+    .swap-metrics-btn:active {
+      transform: scale(0.92);
+      background: var(--bg-control-strong);
+    }
+
+    .custom-range-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 11px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .custom-range-banner[hidden] {
+      display: none;
     }
 
     .range-bar {
@@ -1188,13 +1371,17 @@
     /* Dual-Metric Side-by-Side Comparison */
     .compare-sticky-heads {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
       padding: 10px 12px;
       background: var(--bg-card);
       border-radius: 16px;
       border: 0.5px solid var(--border-hairline);
       box-shadow: var(--shadow-card);
+    }
+
+    .compare-sticky-heads[hidden] {
+      display: none;
     }
 
     .compare-col-head {
@@ -1382,6 +1569,109 @@
 
     .a2hs-banner[hidden] {
       display: none;
+    }
+
+    /* Field Order & Web App URL Settings */
+    .field-order-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      min-height: 50px;
+    }
+
+    .field-order-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .order-move-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-control);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s var(--spring), background-color 0.14s ease;
+    }
+
+    .order-move-btn:active {
+      transform: scale(0.92);
+      background: var(--bg-control-strong);
+    }
+
+    .order-move-btn:disabled {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .url-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-control);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.4;
+      word-break: break-all;
+      color: var(--text-primary);
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .url-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-link-secondary {
+      text-decoration: none;
+    }
+
+    /* Custom Whole-Month Range Sheet */
+    .month-picker-group {
+      background: var(--bg-card);
+      border: 0.5px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .month-picker-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .month-picker-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 8px;
+    }
+
+    .month-select {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 30px 8px 12px;
+      border-radius: 12px;
+      border: 0.5px solid var(--border-hairline);
+      background: var(--bg-control);
+      color: var(--text-primary);
+      font-size: 16px;
+      font-weight: 600;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
     }
 
     /* ==========================================================================
@@ -1581,70 +1871,75 @@
       </header>
 
       <div class="content-stack">
-        <!-- Feeling Card -->
-        <section class="card card-pad" aria-labelledby="lbl-feeling">
-          <div class="metric-head">
-            <span class="metric-title" id="lbl-feeling">Feeling</span>
-            <span class="metric-badge tabular" id="feeling-badge">
-              <span class="metric-badge-dot"></span>
-              <span id="feeling-badge-text">0 · Neutral</span>
-            </span>
-          </div>
-          <input type="range" id="input-feeling" class="ios-slider" min="-3" max="3" step="1" value="0" aria-labelledby="lbl-feeling">
-          <div class="step-pills step-pills-7" id="feeling-pills" role="group" aria-label="Feeling quick select"></div>
-        </section>
+        <div id="log-fields-container" class="log-fields-stack">
+          <!-- Feeling Card -->
+          <section class="card card-pad" data-field-id="feeling" aria-labelledby="lbl-feeling">
+            <div class="metric-head">
+              <span class="metric-title" id="lbl-feeling">Feeling</span>
+              <span class="metric-badge tabular" id="feeling-badge">
+                <span class="metric-badge-dot"></span>
+                <span id="feeling-badge-text">0</span>
+              </span>
+            </div>
+            <input type="range" id="input-feeling" class="ios-slider" min="-3" max="3" step="1" value="0" aria-labelledby="lbl-feeling">
+            <div class="step-pills step-pills-7" id="feeling-pills" role="group" aria-label="Feeling quick select"></div>
+          </section>
 
-        <!-- Drinks Card -->
-        <section class="card card-pad" aria-labelledby="lbl-drinks">
-          <div class="metric-head">
-            <span class="metric-title" id="lbl-drinks">Drinks</span>
-            <span class="metric-badge tabular" id="drinks-badge">
-              <span class="metric-badge-dot"></span>
-              <span id="drinks-badge-text">0 · Best</span>
-            </span>
-          </div>
-          <input type="range" id="input-drinks" class="ios-slider" min="0" max="5" step="1" value="0" aria-labelledby="lbl-drinks">
-          <div class="step-pills step-pills-6" id="drinks-pills" role="group" aria-label="Drinks quick select"></div>
-        </section>
+          <!-- Drinks Card -->
+          <section class="card card-pad" data-field-id="drinks" aria-labelledby="lbl-drinks">
+            <div class="metric-head">
+              <span class="metric-title" id="lbl-drinks">Drinks</span>
+              <span class="metric-badge tabular" id="drinks-badge">
+                <span class="metric-badge-dot"></span>
+                <span id="drinks-badge-text">0</span>
+              </span>
+            </div>
+            <input type="range" id="input-drinks" class="ios-slider" min="0" max="5" step="1" value="0" aria-labelledby="lbl-drinks">
+            <div class="step-pills step-pills-6" id="drinks-pills" role="group" aria-label="Drinks quick select"></div>
+          </section>
 
-        <!-- Work Out Card -->
-        <section class="card" aria-labelledby="lbl-workout">
-          <label class="workout-row" for="input-workout">
-            <div class="workout-left">
-              <div class="row-icon-badge" id="workout-icon-badge">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          <!-- Work Out Card -->
+          <section class="card" data-field-id="workout" aria-labelledby="lbl-workout">
+            <label class="workout-row" for="input-workout">
+              <div class="workout-left">
+                <div class="row-icon-badge" id="workout-icon-badge">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </div>
+                <div>
+                  <div class="metric-title" id="lbl-workout">Work Out</div>
+                  <div class="workout-sub" id="workout-status-sub">Not yet</div>
+                </div>
               </div>
-              <div>
-                <div class="metric-title" id="lbl-workout">Work Out</div>
-                <div class="workout-sub" id="workout-status-sub">Not yet</div>
+              <span class="ios-switch">
+                <input type="checkbox" role="switch" id="input-workout" aria-labelledby="lbl-workout">
+                <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+              </span>
+            </label>
+          </section>
+
+          <!-- Item Card -->
+          <section class="card" data-field-id="item" aria-label="Item">
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="input-item">Item</label>
+              </div>
+              <div class="input-row">
+                <input type="text" id="input-item" class="text-input" placeholder="Major event or highlight" autocomplete="off">
+                <button type="button" id="btn-clear-item" class="clear-inline-btn" aria-label="Clear item" hidden>×</button>
               </div>
             </div>
-            <span class="ios-switch">
-              <input type="checkbox" role="switch" id="input-workout" aria-labelledby="lbl-workout">
-              <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
-            </span>
-          </label>
-        </section>
+          </section>
 
-        <!-- Item & Notes Card -->
-        <section class="card" aria-label="Item and Notes">
-          <div class="field-group">
-            <div class="field-label-row">
-              <label class="field-label" for="input-item">Item</label>
+          <!-- Notes Card -->
+          <section class="card" data-field-id="notes" aria-label="Notes">
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="input-notes">Notes</label>
+              </div>
+              <textarea id="input-notes" class="notes-textarea" rows="3" placeholder="Notes about your day..."></textarea>
             </div>
-            <div class="input-row">
-              <input type="text" id="input-item" class="text-input" placeholder="Major event or highlight" autocomplete="off">
-              <button type="button" id="btn-clear-item" class="clear-inline-btn" aria-label="Clear item" hidden>×</button>
-            </div>
-          </div>
-          <div class="hairline-divider"></div>
-          <div class="field-group">
-            <div class="field-label-row">
-              <label class="field-label" for="input-notes">Notes</label>
-            </div>
-            <textarea id="input-notes" class="notes-textarea" rows="3" placeholder="Notes about your day..."></textarea>
-          </div>
-        </section>
+          </section>
+        </div>
 
         <!-- Log / Clear Footer -->
         <div id="log-actions-area">
@@ -1667,7 +1962,7 @@
         </div>
 
         <div class="trends-toolbar">
-          <div class="trends-row">
+          <div class="trends-row" id="trends-single-metric-row">
             <div class="segmented" id="seg-metric-a" role="tablist" aria-label="Primary metric">
               <button type="button" class="seg-btn active" data-metric="drinks">Drinks</button>
               <button type="button" class="seg-btn" data-metric="feeling">Feeling</button>
@@ -1676,11 +1971,24 @@
           </div>
 
           <div class="compare-bar" id="compare-bar" hidden>
-            <span class="compare-label">VS</span>
-            <div class="segmented" id="seg-metric-b" role="tablist" aria-label="Comparison metric">
-              <button type="button" class="seg-btn" data-metric="drinks">Drinks</button>
-              <button type="button" class="seg-btn" data-metric="feeling">Feeling</button>
-              <button type="button" class="seg-btn active" data-metric="workout">Work Out</button>
+            <div class="compare-select-wrap">
+              <select id="select-metric-a" class="compare-select" aria-label="Left metric">
+                <option value="drinks">Drinks</option>
+                <option value="feeling">Feeling</option>
+                <option value="workout">Work Out</option>
+              </select>
+              <svg class="compare-select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <button type="button" class="swap-metrics-btn" id="btn-swap-metrics" aria-label="Swap comparison metrics">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 2 21 6 17 10"/><path d="M3 6h18"/><polyline points="7 22 3 18 7 14"/><path d="M21 18H3"/></svg>
+            </button>
+            <div class="compare-select-wrap">
+              <select id="select-metric-b" class="compare-select" aria-label="Right metric">
+                <option value="drinks">Drinks</option>
+                <option value="feeling">Feeling</option>
+                <option value="workout" selected>Work Out</option>
+              </select>
+              <svg class="compare-select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </div>
           </div>
 
@@ -1693,11 +2001,17 @@
               <button type="button" class="seg-btn active" data-range="6">6M</button>
               <button type="button" class="seg-btn" data-range="12">12M</button>
               <button type="button" class="seg-btn" data-range="all">All</button>
+              <button type="button" class="seg-btn" data-range="custom">Custom</button>
             </div>
             <button type="button" class="shift-btn" id="btn-range-next" aria-label="Newer period">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             </button>
           </div>
+
+          <button type="button" class="custom-range-banner tabular" id="custom-range-banner" hidden>
+            <span id="custom-range-banner-text">Custom Range</span>
+            <span>Edit</span>
+          </button>
         </div>
       </header>
 
@@ -1743,6 +2057,14 @@
             </div>
           </div>
           <div class="hairline-divider"></div>
+          <div class="settings-row">
+            <span class="settings-row-title">Navigation</span>
+            <div class="segmented" id="seg-nav-style" style="width:170px">
+              <button type="button" class="seg-btn" data-nav="bar">Tab Bar</button>
+              <button type="button" class="seg-btn" data-nav="fab">Floating</button>
+            </div>
+          </div>
+          <div class="hairline-divider"></div>
           <div class="field-group" style="padding-bottom:2px">
             <span class="field-label">Color Theme</span>
           </div>
@@ -1775,6 +2097,26 @@
               <button type="button" class="seg-btn" data-order="desc">Newest</button>
             </div>
           </div>
+          <div class="hairline-divider"></div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-row-title">Arrow Navigation</div>
+              <div class="settings-row-sub">Step Trends arrows by span or 1 month</div>
+            </div>
+            <div class="segmented" id="seg-trends-step" style="width:168px;flex-shrink:0">
+              <button type="button" class="seg-btn" data-step="span">By Span</button>
+              <button type="button" class="seg-btn" data-step="month">1 Month</button>
+            </div>
+          </div>
+        </section>
+
+        <h2 class="section-kicker">Log Field Order</h2>
+        <section class="card settings-group">
+          <div id="log-field-order-list"></div>
+          <div class="hairline-divider" id="reset-field-order-divider" hidden></div>
+          <button type="button" class="settings-row settings-row-btn" id="btn-reset-field-order" hidden>
+            <span class="settings-row-title" style="color:var(--accent)">Reset Default Order</span>
+          </button>
         </section>
 
         <h2 class="section-kicker">Data &amp; CSV Backup</h2>
@@ -1843,6 +2185,18 @@
           </div>
         </section>
 
+        <h2 class="section-kicker">Web App URL</h2>
+        <section class="card card-pad">
+          <div class="url-box" id="app-url-display"></div>
+          <div class="url-actions-row">
+            <button type="button" class="btn-secondary" id="btn-copy-url">Copy URL</button>
+            <a id="link-open-url" class="btn-secondary btn-link-secondary" href="./" target="_blank" rel="noopener noreferrer">
+              <span>Open URL</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </div>
+        </section>
+
         <h2 class="section-kicker">App Maintenance</h2>
         <section class="card settings-group">
           <button type="button" class="settings-row settings-row-btn" id="btn-force-refresh">
@@ -1865,7 +2219,7 @@
   </main>
 
   <!-- Floating Liquid Glass Bottom Tab Bar -->
-  <nav class="tabbar-wrap" aria-label="Main navigation">
+  <nav class="tabbar-wrap" id="tabbar-wrap" aria-label="Main navigation">
     <div class="tabbar" role="tablist">
       <button type="button" class="tab-btn active" data-tab="log" role="tab" aria-selected="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
@@ -1881,6 +2235,29 @@
       </button>
     </div>
   </nav>
+
+  <!-- Bottom-Right Expandable Floating Navigation -->
+  <div class="fab-backdrop" id="fab-backdrop" hidden></div>
+  <div class="fab-nav-wrap" id="fab-nav-wrap" hidden>
+    <div class="fab-menu" id="fab-menu" role="menu" hidden>
+      <button type="button" class="fab-item-btn active" data-tab="log" role="menuitem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span>Log</span>
+      </button>
+      <button type="button" class="fab-item-btn" data-tab="trends" role="menuitem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><rect x="7" y="14" width="3" height="3" rx="0.7" fill="currentColor" stroke="none"/><rect x="14" y="14" width="3" height="3" rx="0.7" fill="currentColor" stroke="none"/></svg>
+        <span>Trends</span>
+      </button>
+      <button type="button" class="fab-item-btn" data-tab="settings" role="menuitem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </div>
+    <button type="button" class="fab-main-btn" id="btn-fab-toggle" aria-expanded="false" aria-label="Open navigation menu">
+      <svg id="fab-icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <svg id="fab-icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" hidden><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
 
   <!-- ========================================================================
        NATIVE <dialog> BOTTOM SHEETS
@@ -1911,6 +2288,46 @@
       <button type="button" class="btn-primary" id="btn-import-merge">Merge with Existing</button>
       <button type="button" class="btn-danger-ghost" id="btn-import-replace">Replace All Data</button>
       <button type="button" class="btn-secondary" data-close-dialog="sheet-import-preview">Cancel</button>
+    </div>
+  </dialog>
+
+  <!-- Custom Whole-Month Range Sheet -->
+  <dialog id="sheet-custom-range" class="ios-sheet" aria-labelledby="sheet-custom-title">
+    <div class="sheet-grabber"></div>
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheet-custom-title">Custom Month Range</h2>
+      <button type="button" class="sheet-close-btn" data-close-dialog="sheet-custom-range" aria-label="Close">×</button>
+    </div>
+    <div class="month-picker-group">
+      <span class="month-picker-label">Start Month</span>
+      <div class="month-picker-grid">
+        <div class="compare-select-wrap">
+          <select id="custom-start-month" class="month-select" aria-label="Start month"></select>
+          <svg class="compare-select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="compare-select-wrap">
+          <select id="custom-start-year" class="month-select tabular" aria-label="Start year"></select>
+          <svg class="compare-select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="month-picker-group">
+      <span class="month-picker-label">End Month</span>
+      <div class="month-picker-grid">
+        <div class="compare-select-wrap">
+          <select id="custom-end-month" class="month-select" aria-label="End month"></select>
+          <svg class="compare-select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="compare-select-wrap">
+          <select id="custom-end-year" class="month-select tabular" aria-label="End year"></select>
+          <svg class="compare-select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+    </div>
+    <div id="custom-range-preview" class="detail-text-box tabular" style="color:var(--text-secondary);font-size:14px"></div>
+    <div class="sheet-actions">
+      <button type="button" class="btn-primary" id="btn-apply-custom-range">Apply Range</button>
+      <button type="button" class="btn-secondary" data-close-dialog="sheet-custom-range">Cancel</button>
     </div>
   </dialog>
 
@@ -2053,29 +2470,56 @@
       };
 
       const FEELING_META = {
-        '-3': { label: '-3', word: 'Rough',   varName: '--cal-feel-n3' },
-        '-2': { label: '-2', word: 'Low',     varName: '--cal-feel-n2' },
-        '-1': { label: '-1', word: 'Off',     varName: '--cal-feel-n1' },
-        '0':  { label: '0',  word: 'Neutral', varName: '--cal-feel-0'  },
-        '1':  { label: '+1', word: 'Good',    varName: '--cal-feel-p1' },
-        '2':  { label: '+2', word: 'Great',   varName: '--cal-feel-p2' },
-        '3':  { label: '+3', word: 'Amazing', varName: '--cal-feel-p3' }
+        '-3': { label: '-3', varName: '--cal-feel-n3' },
+        '-2': { label: '-2', varName: '--cal-feel-n2' },
+        '-1': { label: '-1', varName: '--cal-feel-n1' },
+        '0':  { label: '0',  varName: '--cal-feel-0'  },
+        '1':  { label: '+1', varName: '--cal-feel-p1' },
+        '2':  { label: '+2', varName: '--cal-feel-p2' },
+        '3':  { label: '+3', varName: '--cal-feel-p3' }
       };
 
       function getDrinkMeta(val) {
-        if (val <= 0) return { display: '0',  tier: 'Best',  varName: '--cal-drink-best' };
-        if (val <= 2) return { display: String(val), tier: 'OK',   varName: '--cal-drink-ok' };
-        if (val <= 4) return { display: String(val), tier: 'Bad',  varName: '--cal-drink-bad' };
-        return             { display: '5+', tier: 'Worst', varName: '--cal-drink-worst' };
+        if (val <= 0) return { display: '0',           darkText: false, varName: '--cal-drink-best' };
+        if (val <= 2) return { display: String(val),   darkText: true,  varName: '--cal-drink-ok' };
+        if (val <= 4) return { display: String(val),   darkText: false, varName: '--cal-drink-bad' };
+        return             { display: '5+',          darkText: false, varName: '--cal-drink-worst' };
       }
+
+      const DEFAULT_FIELD_ORDER = ['feeling', 'drinks', 'workout', 'item', 'notes'];
+      const FIELD_LABELS = {
+        feeling: 'Feeling',
+        drinks: 'Drinks',
+        workout: 'Work Out',
+        item: 'Item',
+        notes: 'Notes'
+      };
 
       const DEFAULT_SETTINGS = {
         theme: 'classic',
         mode: 'system',
         weekStart: 0,
         defaultSpan: 6,
-        monthOrder: 'asc'
+        monthOrder: 'asc',
+        trendsStepMode: 'span',
+        logFieldOrder: DEFAULT_FIELD_ORDER.slice(),
+        navStyle: 'bar'
       };
+
+      function sanitizeFieldOrder(order) {
+        const result = [];
+        if (Array.isArray(order)) {
+          for (const id of order) {
+            if (DEFAULT_FIELD_ORDER.includes(id) && !result.includes(id)) {
+              result.push(id);
+            }
+          }
+        }
+        for (const id of DEFAULT_FIELD_ORDER) {
+          if (!result.includes(id)) result.push(id);
+        }
+        return result;
+      }
 
       /* ======================================================================
          3. Bulletproof Dual-Engine Storage (IndexedDB + LocalStorage Mirror)
@@ -2362,10 +2806,13 @@
         metricA: 'drinks',
         metricB: 'workout',
         compareMode: false,
-        rangeSpan: 6,     // 3 | 6 | 12 | 'all'
+        rangeSpan: 6,     // 3 | 6 | 12 | 'all' | 'custom'
         rangeOffset: 0,   // months shifted backward from anchor
+        customStart: null,
+        customEnd: null,
 
-        // Pending text flush
+        // Navigation & pending state
+        fabOpen: false,
         pendingTextTimer: null,
         pendingImportRows: null,
         confirmCallback: null
@@ -2555,6 +3002,40 @@
         }
       }
 
+      function applyLogFieldOrder() {
+        const container = $('log-fields-container');
+        if (!container) return;
+        const order = sanitizeFieldOrder(state.settings.logFieldOrder);
+        state.settings.logFieldOrder = order;
+        for (const id of order) {
+          const card = container.querySelector('[data-field-id="' + id + '"]');
+          if (card) container.appendChild(card);
+        }
+      }
+
+      function setFabOpen(open) {
+        state.fabOpen = Boolean(open);
+        const menu = $('fab-menu');
+        const backdrop = $('fab-backdrop');
+        const btn = $('btn-fab-toggle');
+        const iconMenu = $('fab-icon-menu');
+        const iconClose = $('fab-icon-close');
+        if (menu) menu.hidden = !state.fabOpen;
+        if (backdrop) backdrop.hidden = !state.fabOpen;
+        if (btn) btn.setAttribute('aria-expanded', String(state.fabOpen));
+        if (iconMenu) iconMenu.hidden = state.fabOpen;
+        if (iconClose) iconClose.hidden = !state.fabOpen;
+      }
+
+      function applyNavStyle() {
+        const navStyle = state.settings.navStyle === 'fab' ? 'fab' : 'bar';
+        state.settings.navStyle = navStyle;
+        document.documentElement.setAttribute('data-nav-style', navStyle);
+        $('tabbar-wrap').hidden = (navStyle === 'fab');
+        $('fab-nav-wrap').hidden = (navStyle !== 'fab');
+        if (navStyle !== 'fab') setFabOpen(false);
+      }
+
       /* ======================================================================
          8. Tab 1: Daily Log Rendering & Persistence
          ====================================================================== */
@@ -2596,7 +3077,7 @@
         const fBadge = $('feeling-badge');
         fBadge.style.background = fColor;
         fBadge.style.color = '#FFFFFF';
-        $('feeling-badge-text').textContent = fMeta.label + ' · ' + fMeta.word;
+        $('feeling-badge-text').textContent = fMeta.label;
 
         $('feeling-pills').querySelectorAll('.step-pill').forEach((btn) => {
           const active = Number(btn.dataset.val) === feelingVal;
@@ -2609,14 +3090,14 @@
         const dColor = getCssVar(dMeta.varName) || 'var(--accent)';
         const dBadge = $('drinks-badge');
         dBadge.style.background = dColor;
-        dBadge.style.color = dMeta.tier === 'OK' ? '#1C1C1E' : '#FFFFFF';
-        $('drinks-badge-text').textContent = dMeta.display + ' · ' + dMeta.tier;
+        dBadge.style.color = dMeta.darkText ? '#1C1C1E' : '#FFFFFF';
+        $('drinks-badge-text').textContent = dMeta.display;
 
         $('drinks-pills').querySelectorAll('.step-pill').forEach((btn) => {
           const active = Number(btn.dataset.val) === drinksVal;
           btn.classList.toggle('active', active);
           btn.style.background = active ? dColor : '';
-          btn.style.color = active ? (dMeta.tier === 'OK' ? '#1C1C1E' : '#FFFFFF') : '';
+          btn.style.color = active ? (dMeta.darkText ? '#1C1C1E' : '#FFFFFF') : '';
         });
 
         $('workout-status-sub').textContent = workoutVal ? 'Completed' : 'Not yet';
@@ -2652,7 +3133,7 @@
 
         updateLogBadgesVisual(feeling, drinks, workout);
 
-        $('btn-log-day').hidden = isLogged;
+        $('btn-log-day').hidden = false;
         $('btn-clear-day').hidden = !isLogged;
       }
 
@@ -2680,7 +3161,7 @@
         updateLogBadgesVisual(rec.feeling, rec.drinks, rec.workout);
         $('log-status-pill').classList.add('logged');
         $('log-status-text').textContent = 'Saved';
-        $('btn-log-day').hidden = true;
+        $('btn-log-day').hidden = false;
         $('btn-clear-day').hidden = false;
         $('btn-clear-item').hidden = !rec.item;
       }
@@ -2723,11 +3204,11 @@
         if (!entry) return dStr + ': Not logged';
         if (metric === 'drinks') {
           const dm = getDrinkMeta(entry.drinks);
-          return dStr + ': ' + dm.display + ' drinks (' + dm.tier + ')';
+          return dStr + ': ' + dm.display + ' drinks';
         }
         if (metric === 'feeling') {
           const fm = FEELING_META[String(entry.feeling)] || FEELING_META['0'];
-          return dStr + ': Feeling ' + fm.label + ' (' + fm.word + ')';
+          return dStr + ': Feeling ' + fm.label;
         }
         return dStr + ': Work Out ' + (entry.workout ? 'Yes' : 'No');
       }
@@ -2735,10 +3216,10 @@
       function getLegendDescriptors(metric) {
         if (metric === 'drinks') {
           return [
-            { label: '0 Best',   varName: '--cal-drink-best' },
-            { label: '1–2 OK',   varName: '--cal-drink-ok' },
-            { label: '3–4 Bad',  varName: '--cal-drink-bad' },
-            { label: '5+ Worst', varName: '--cal-drink-worst' }
+            { label: '0',   varName: '--cal-drink-best' },
+            { label: '1–2', varName: '--cal-drink-ok' },
+            { label: '3–4', varName: '--cal-drink-bad' },
+            { label: '5+',  varName: '--cal-drink-worst' }
           ];
         }
         if (metric === 'feeling') {
@@ -2756,6 +3237,17 @@
           { label: 'Yes', varName: '--cal-workout-yes' },
           { label: 'No',  varName: '--cal-workout-no' }
         ];
+      }
+
+      function countMonthsInclusive(startKey, endKey) {
+        const s = parseMonthKey(startKey);
+        const e = parseMonthKey(endKey);
+        return Math.max(1, (e.year - s.year) * 12 + (e.month - s.month) + 1);
+      }
+
+      function formatMonthShort(mKey) {
+        const p = parseMonthKey(mKey);
+        return MONTHS_SHORT[p.month - 1] + ' ' + p.year;
       }
 
       function getVisibleMonthKeys() {
@@ -2781,6 +3273,19 @@
             months.push(cur);
             cur = addMonths(cur, 1);
             if (months.length > 120) break;
+          }
+        } else if (state.rangeSpan === 'custom') {
+          if (!state.customStart || !state.customEnd) {
+            const defCount = Number(state.settings.defaultSpan) || 6;
+            state.customEnd = latestM;
+            state.customStart = addMonths(latestM, -(defCount - 1));
+          }
+          let cur = state.customStart <= state.customEnd ? state.customStart : state.customEnd;
+          const end = state.customStart <= state.customEnd ? state.customEnd : state.customStart;
+          while (cur <= end) {
+            months.push(cur);
+            cur = addMonths(cur, 1);
+            if (months.length > 60) break;
           }
         } else {
           const count = Number(state.rangeSpan) || 6;
@@ -2859,17 +3364,17 @@
           return [
             { val: '0', lbl: 'Logged Days' },
             { val: '—', lbl: metric === 'workout' ? 'Work Out Rate' : 'Average' },
-            { val: '—', lbl: metric === 'drinks' ? 'Best Days' : 'Active Span' }
+            { val: '—', lbl: metric === 'drinks' ? '0-Drink Days' : 'Active Span' }
           ];
         }
 
         if (metric === 'drinks') {
-          const bestCount = list.filter((e) => e.drinks === 0).length;
+          const zeroCount = list.filter((e) => e.drinks === 0).length;
           const avg = (list.reduce((s, e) => s + e.drinks, 0) / list.length).toFixed(1);
-          const bestPct = Math.round((bestCount / list.length) * 100) + '%';
+          const zeroPct = Math.round((zeroCount / list.length) * 100) + '%';
           return [
             { val: String(list.length), lbl: 'Logged Days' },
-            { val: bestPct, lbl: '0-Drink Best' },
+            { val: zeroPct, lbl: '0-Drink Days' },
             { val: avg, lbl: 'Avg / Day' }
           ];
         }
@@ -2896,13 +3401,13 @@
       }
 
       function renderTrendsTab() {
-        // Sync segmented buttons
+        // Sync segmented & select controls
         $('seg-metric-a').querySelectorAll('.seg-btn').forEach((b) => {
           b.classList.toggle('active', b.dataset.metric === state.metricA);
         });
-        $('seg-metric-b').querySelectorAll('.seg-btn').forEach((b) => {
-          b.classList.toggle('active', b.dataset.metric === state.metricB);
-        });
+        $('select-metric-a').value = state.metricA;
+        $('select-metric-b').value = state.metricB;
+
         $('seg-range').querySelectorAll('.seg-btn').forEach((b) => {
           b.classList.toggle('active', String(b.dataset.range) === String(state.rangeSpan));
         });
@@ -2911,13 +3416,26 @@
         compareBtn.classList.toggle('active', state.compareMode);
         compareBtn.setAttribute('aria-pressed', String(state.compareMode));
         $('compare-toggle-label').textContent = state.compareMode ? '× Single' : '+ Compare';
+        $('trends-single-metric-row').hidden = state.compareMode;
         $('compare-bar').hidden = !state.compareMode;
 
         const isAll = state.rangeSpan === 'all';
+        const isCustom = state.rangeSpan === 'custom';
         $('btn-range-prev').disabled = isAll;
-        $('btn-range-next').disabled = isAll || state.rangeOffset <= 0;
+        $('btn-range-next').disabled = isAll || (!isCustom && state.rangeOffset <= 0);
 
         const { months } = getVisibleMonthKeys();
+
+        const customBanner = $('custom-range-banner');
+        if (isCustom && state.customStart && state.customEnd) {
+          const sKey = state.customStart <= state.customEnd ? state.customStart : state.customEnd;
+          const eKey = state.customStart <= state.customEnd ? state.customEnd : state.customStart;
+          const count = countMonthsInclusive(sKey, eKey);
+          $('custom-range-banner-text').textContent = formatMonthShort(sKey) + ' – ' + formatMonthShort(eKey) + ' (' + count + (count === 1 ? ' mo' : ' mos') + ')';
+          customBanner.hidden = false;
+        } else {
+          customBanner.hidden = true;
+        }
 
         const container = $('trends-calendar-container');
         container.innerHTML = '';
@@ -3051,9 +3569,92 @@
         }
       }
 
+      function renderFieldOrderSettings() {
+        const listEl = $('log-field-order-list');
+        if (!listEl) return;
+        const order = sanitizeFieldOrder(state.settings.logFieldOrder);
+        state.settings.logFieldOrder = order;
+        listEl.innerHTML = '';
+
+        order.forEach((id, idx) => {
+          if (idx > 0) {
+            const div = document.createElement('div');
+            div.className = 'hairline-divider';
+            listEl.appendChild(div);
+          }
+
+          const row = document.createElement('div');
+          row.className = 'field-order-row';
+          row.dataset.fieldId = id;
+
+          const title = document.createElement('span');
+          title.className = 'settings-row-title';
+          title.textContent = FIELD_LABELS[id] || id;
+
+          const actions = document.createElement('div');
+          actions.className = 'field-order-actions';
+
+          const upBtn = document.createElement('button');
+          upBtn.type = 'button';
+          upBtn.className = 'order-move-btn';
+          upBtn.disabled = idx === 0;
+          upBtn.setAttribute('aria-label', 'Move ' + (FIELD_LABELS[id] || id) + ' up');
+          upBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>';
+          upBtn.addEventListener('click', () => {
+            if (idx === 0) return;
+            const next = order.slice();
+            const tmp = next[idx - 1];
+            next[idx - 1] = next[idx];
+            next[idx] = tmp;
+            state.settings.logFieldOrder = next;
+            StorageEngine.saveSettings(state.settings);
+            applyLogFieldOrder();
+            renderFieldOrderSettings();
+          });
+
+          const downBtn = document.createElement('button');
+          downBtn.type = 'button';
+          downBtn.className = 'order-move-btn';
+          downBtn.disabled = idx === order.length - 1;
+          downBtn.setAttribute('aria-label', 'Move ' + (FIELD_LABELS[id] || id) + ' down');
+          downBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+          downBtn.addEventListener('click', () => {
+            if (idx >= order.length - 1) return;
+            const next = order.slice();
+            const tmp = next[idx + 1];
+            next[idx + 1] = next[idx];
+            next[idx] = tmp;
+            state.settings.logFieldOrder = next;
+            StorageEngine.saveSettings(state.settings);
+            applyLogFieldOrder();
+            renderFieldOrderSettings();
+          });
+
+          actions.appendChild(upBtn);
+          actions.appendChild(downBtn);
+          row.appendChild(title);
+          row.appendChild(actions);
+          listEl.appendChild(row);
+        });
+
+        const isDefault = order.every((id, i) => id === DEFAULT_FIELD_ORDER[i]);
+        $('btn-reset-field-order').hidden = isDefault;
+        $('reset-field-order-divider').hidden = isDefault;
+      }
+
+      function getCanonicalAppUrl() {
+        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+          return window.location.origin + window.location.pathname;
+        }
+        return window.location.href;
+      }
+
       function renderSettingsTab() {
         $('seg-appearance-mode').querySelectorAll('.seg-btn').forEach((b) => {
           b.classList.toggle('active', b.dataset.mode === state.settings.mode);
+        });
+        $('seg-nav-style').querySelectorAll('.seg-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.nav === (state.settings.navStyle || 'bar'));
         });
         $('seg-week-start').querySelectorAll('.seg-btn').forEach((b) => {
           b.classList.toggle('active', Number(b.dataset.week) === Number(state.settings.weekStart));
@@ -3064,8 +3665,16 @@
         $('seg-month-order').querySelectorAll('.seg-btn').forEach((b) => {
           b.classList.toggle('active', b.dataset.order === state.settings.monthOrder);
         });
+        $('seg-trends-step').querySelectorAll('.seg-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.step === (state.settings.trendsStepMode || 'span'));
+        });
 
         renderThemeCards();
+        renderFieldOrderSettings();
+
+        const appUrl = getCanonicalAppUrl();
+        $('app-url-display').textContent = appUrl;
+        $('link-open-url').href = appUrl;
 
         // Storage Health
         const count = state.entries.size;
@@ -3125,17 +3734,17 @@
           const fTile = document.createElement('div');
           fTile.className = 'detail-metric-tile';
           fTile.innerHTML = '<span class="detail-metric-kicker">Feeling</span>'
-            + '<span class="detail-metric-val" style="color:var(' + fMeta.varName + ')">' + fMeta.label + ' · ' + fMeta.word + '</span>';
+            + '<span class="detail-metric-val" style="color:var(' + fMeta.varName + ')">' + fMeta.label + '</span>';
 
           const dTile = document.createElement('div');
           dTile.className = 'detail-metric-tile';
           dTile.innerHTML = '<span class="detail-metric-kicker">Drinks</span>'
-            + '<span class="detail-metric-val" style="color:var(' + dMeta.varName + ')">' + dMeta.display + ' · ' + dMeta.tier + '</span>';
+            + '<span class="detail-metric-val" style="color:var(' + dMeta.varName + ')">' + dMeta.display + '</span>';
 
           const wTile = document.createElement('div');
           wTile.className = 'detail-metric-tile';
           wTile.innerHTML = '<span class="detail-metric-kicker">Work Out</span>'
-            + '<span class="detail-metric-val" style="color:var(' + (entry.workout ? '--cal-workout-yes' : '--text-secondary') + ')">' + (entry.workout ? 'Yes' : 'No') + '</span>';
+            + '<span class="detail-metric-val" style="color:var(' + (entry.workout ? '--cal-workout-yes' : '--cal-workout-no') + ')">' + (entry.workout ? 'Yes' : 'No') + '</span>';
 
           grid.appendChild(fTile);
           grid.appendChild(dTile);
@@ -3180,11 +3789,102 @@
         $('sheet-confirm').showModal();
       }
 
+      function getNormalizedCustomPreview() {
+        const sM = Number($('custom-start-month').value);
+        const sY = Number($('custom-start-year').value);
+        const eM = Number($('custom-end-month').value);
+        const eY = Number($('custom-end-year').value);
+        let startKey = makeMonthKey(sY, sM);
+        let endKey = makeMonthKey(eY, eM);
+        let swapped = false;
+        if (startKey > endKey) {
+          const tmp = startKey;
+          startKey = endKey;
+          endKey = tmp;
+          swapped = true;
+        }
+        let count = countMonthsInclusive(startKey, endKey);
+        let capped = false;
+        if (count > 60) {
+          startKey = addMonths(endKey, -59);
+          count = 60;
+          capped = true;
+        }
+        return { startKey, endKey, count, swapped, capped };
+      }
+
+      function updateCustomRangePreview() {
+        const info = getNormalizedCustomPreview();
+        let text = formatMonthShort(info.startKey) + ' – ' + formatMonthShort(info.endKey)
+          + ' (' + info.count + (info.count === 1 ? ' month' : ' months') + ')';
+        if (info.capped) text += ' · capped at 60 months';
+        $('custom-range-preview').textContent = text;
+      }
+
+      function openCustomRangeSheet() {
+        const currentYear = fromDateKey(todayKey()).getFullYear();
+        let minYear = currentYear;
+        let maxYear = currentYear;
+        state.entries.forEach((e) => {
+          const y = Number(e.date.slice(0, 4));
+          if (y < minYear) minYear = y;
+          if (y > maxYear) maxYear = y;
+        });
+        const yearStart = minYear - 2;
+        const yearEnd = maxYear + 2;
+
+        const smSel = $('custom-start-month');
+        const emSel = $('custom-end-month');
+        if (smSel.options.length === 0) {
+          for (let m = 1; m <= 12; m++) {
+            const opt1 = new Option(MONTHS_LONG[m - 1], String(m));
+            const opt2 = new Option(MONTHS_LONG[m - 1], String(m));
+            smSel.add(opt1);
+            emSel.add(opt2);
+          }
+        }
+
+        const sySel = $('custom-start-year');
+        const eySel = $('custom-end-year');
+        sySel.innerHTML = '';
+        eySel.innerHTML = '';
+        for (let y = yearStart; y <= yearEnd; y++) {
+          sySel.add(new Option(String(y), String(y)));
+          eySel.add(new Option(String(y), String(y)));
+        }
+
+        let initStart = state.customStart;
+        let initEnd = state.customEnd;
+        if (!initStart || !initEnd) {
+          const { months } = getVisibleMonthKeys();
+          if (months.length > 0) {
+            const sorted = months.slice().sort();
+            initStart = sorted[0];
+            initEnd = sorted[sorted.length - 1];
+          } else {
+            const nowM = todayKey().slice(0, 7);
+            initEnd = nowM;
+            initStart = addMonths(nowM, -5);
+          }
+        }
+
+        const sp = parseMonthKey(initStart);
+        const ep = parseMonthKey(initEnd);
+        smSel.value = String(sp.month);
+        sySel.value = String(Math.min(yearEnd, Math.max(yearStart, sp.year)));
+        emSel.value = String(ep.month);
+        eySel.value = String(Math.min(yearEnd, Math.max(yearStart, ep.year)));
+
+        updateCustomRangePreview();
+        $('sheet-custom-range').showModal();
+      }
+
       /* ======================================================================
          12. Tab Navigation & Event Wiring
          ====================================================================== */
       function switchTab(tabName) {
         flushPendingText();
+        setFabOpen(false);
         state.activeTab = tabName;
 
         document.querySelectorAll('.view-panel').forEach((p) => {
@@ -3195,6 +3895,9 @@
           btn.classList.toggle('active', isAct);
           btn.setAttribute('aria-selected', String(isAct));
         });
+        document.querySelectorAll('.fab-item-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
 
         if (tabName === 'log') renderLogTab();
         else if (tabName === 'trends') renderTrendsTab();
@@ -3204,10 +3907,15 @@
       }
 
       function wireEvents() {
-        // Tab bar
+        // Tab bar & Floating menu
         document.querySelectorAll('.tab-btn').forEach((btn) => {
           btn.addEventListener('click', () => switchTab(btn.dataset.tab));
         });
+        document.querySelectorAll('.fab-item-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+        $('btn-fab-toggle').addEventListener('click', () => setFabOpen(!state.fabOpen));
+        $('fab-backdrop').addEventListener('click', () => setFabOpen(false));
 
         // Dialog close buttons & backdrop tap dismiss
         document.querySelectorAll('[data-close-dialog]').forEach((btn) => {
@@ -3309,10 +4017,28 @@
           renderTrendsTab();
         });
 
-        $('seg-metric-b').addEventListener('click', (e) => {
-          const btn = e.target.closest('.seg-btn');
-          if (!btn) return;
-          state.metricB = btn.dataset.metric;
+        $('select-metric-a').addEventListener('change', (e) => {
+          const chosen = e.target.value;
+          if (chosen === state.metricB) {
+            state.metricB = state.metricA;
+          }
+          state.metricA = chosen;
+          renderTrendsTab();
+        });
+
+        $('select-metric-b').addEventListener('change', (e) => {
+          const chosen = e.target.value;
+          if (chosen === state.metricA) {
+            state.metricA = state.metricB;
+          }
+          state.metricB = chosen;
+          renderTrendsTab();
+        });
+
+        $('btn-swap-metrics').addEventListener('click', () => {
+          const tmp = state.metricA;
+          state.metricA = state.metricB;
+          state.metricB = tmp;
           renderTrendsTab();
         });
 
@@ -3327,20 +4053,59 @@
         $('seg-range').addEventListener('click', (e) => {
           const btn = e.target.closest('.seg-btn');
           if (!btn) return;
-          state.rangeSpan = btn.dataset.range === 'all' ? 'all' : Number(btn.dataset.range);
+          const r = btn.dataset.range;
+          if (r === 'custom') {
+            openCustomRangeSheet();
+            return;
+          }
+          state.rangeSpan = r === 'all' ? 'all' : Number(r);
           state.rangeOffset = 0;
           renderTrendsTab();
         });
 
+        $('custom-range-banner').addEventListener('click', openCustomRangeSheet);
+
+        ['custom-start-month', 'custom-start-year', 'custom-end-month', 'custom-end-year'].forEach((id) => {
+          $(id).addEventListener('change', updateCustomRangePreview);
+        });
+
+        $('btn-apply-custom-range').addEventListener('click', () => {
+          const info = getNormalizedCustomPreview();
+          state.customStart = info.startKey;
+          state.customEnd = info.endKey;
+          state.rangeSpan = 'custom';
+          state.rangeOffset = 0;
+          $('sheet-custom-range').close();
+          renderTrendsTab();
+        });
+
+        function getTrendsArrowStep() {
+          if (state.settings.trendsStepMode === 'month') return 1;
+          if (state.rangeSpan === 'custom' && state.customStart && state.customEnd) {
+            return countMonthsInclusive(state.customStart, state.customEnd);
+          }
+          return Number(state.rangeSpan) || 6;
+        }
+
         $('btn-range-prev').addEventListener('click', () => {
-          const step = Math.max(1, Math.min(3, Number(state.rangeSpan) || 3));
-          state.rangeOffset += step;
+          const step = getTrendsArrowStep();
+          if (state.rangeSpan === 'custom' && state.customStart && state.customEnd) {
+            state.customStart = addMonths(state.customStart, -step);
+            state.customEnd = addMonths(state.customEnd, -step);
+          } else {
+            state.rangeOffset += step;
+          }
           renderTrendsTab();
         });
 
         $('btn-range-next').addEventListener('click', () => {
-          const step = Math.max(1, Math.min(3, Number(state.rangeSpan) || 3));
-          state.rangeOffset = Math.max(0, state.rangeOffset - step);
+          const step = getTrendsArrowStep();
+          if (state.rangeSpan === 'custom' && state.customStart && state.customEnd) {
+            state.customStart = addMonths(state.customStart, step);
+            state.customEnd = addMonths(state.customEnd, step);
+          } else {
+            state.rangeOffset = Math.max(0, state.rangeOffset - step);
+          }
           renderTrendsTab();
         });
 
@@ -3359,6 +4124,15 @@
           state.settings.mode = btn.dataset.mode;
           StorageEngine.saveSettings(state.settings);
           applyThemeAndMode();
+          renderSettingsTab();
+        });
+
+        $('seg-nav-style').addEventListener('click', (e) => {
+          const btn = e.target.closest('.seg-btn');
+          if (!btn) return;
+          state.settings.navStyle = btn.dataset.nav;
+          StorageEngine.saveSettings(state.settings);
+          applyNavStyle();
           renderSettingsTab();
         });
 
@@ -3386,6 +4160,44 @@
           state.settings.monthOrder = btn.dataset.order;
           StorageEngine.saveSettings(state.settings);
           renderSettingsTab();
+        });
+
+        $('seg-trends-step').addEventListener('click', (e) => {
+          const btn = e.target.closest('.seg-btn');
+          if (!btn) return;
+          state.settings.trendsStepMode = btn.dataset.step;
+          StorageEngine.saveSettings(state.settings);
+          renderSettingsTab();
+        });
+
+        $('btn-reset-field-order').addEventListener('click', () => {
+          state.settings.logFieldOrder = DEFAULT_FIELD_ORDER.slice();
+          StorageEngine.saveSettings(state.settings);
+          applyLogFieldOrder();
+          renderFieldOrderSettings();
+          showToast('Default order restored');
+        });
+
+        $('btn-copy-url').addEventListener('click', async () => {
+          const url = getCanonicalAppUrl();
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(url);
+            } else {
+              throw new Error('clipboard');
+            }
+          } catch (err) {
+            const ta = document.createElement('textarea');
+            ta.value = url;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e2) {}
+            document.body.removeChild(ta);
+          }
+          showToast('URL copied');
         });
 
         // CSV Import
@@ -3570,9 +4382,12 @@
           const reg = await navigator.serviceWorker.getRegistration('./');
           let cachedReady = false;
           if ('caches' in window) {
-            const hasCache = await caches.has('daily-log-v2');
-            if (hasCache) {
-              const cache = await caches.open('daily-log-v2');
+            const names = await caches.keys();
+            const targetName = names.includes('daily-log-v3')
+              ? 'daily-log-v3'
+              : names.find((n) => n.indexOf('daily-log-') === 0);
+            if (targetName) {
+              const cache = await caches.open(targetName);
               const keys = await cache.keys();
               cachedReady = keys.length > 0;
             }
@@ -3626,12 +4441,15 @@
         const loaded = await StorageEngine.init();
         state.entries = loaded.entries;
         state.settings = loaded.settings;
+        state.settings.logFieldOrder = sanitizeFieldOrder(state.settings.logFieldOrder);
         state.meta = loaded.meta;
         state.hasIDB = loaded.hasIDB;
         state.persisted = loaded.persisted;
         state.rangeSpan = state.settings.defaultSpan || 6;
 
         applyThemeAndMode();
+        applyLogFieldOrder();
+        applyNavStyle();
         renderLogTab();
         registerOfflineWorker();
       }
